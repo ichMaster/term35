@@ -92,8 +92,8 @@ font is used.
 | Corners: cards / buttons and rows | 12 / 9 |
 | Distance from the edge of the screen | 12; 8 for fields and lists |
 
-Two rows of a panel are smaller than a finger. This is accepted, because Files is used with
-keys; for touch there is the view with one panel.
+The rows in the view with two panels are smaller than a finger. This is accepted, because
+Files is used with keys; for touch there is the view with one panel.
 
 ## 5. Elements
 
