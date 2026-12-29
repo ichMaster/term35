@@ -9,10 +9,18 @@ Progress table in [CHANGELOG.md](docs/CHANGELOG.md). Its configuration files are
 [device/](device/). The application is at the **prototype** stage: a chat window for
 the local Gemma model, without Claude. All prototype phases are written; the owner's
 check on the device is left. The next stage is **OkaPi**, an agent and the main shell of
-the device. Three design documents:
+the device. The design documents:
 
-- [CONCEPT_agent.md](specifications/CONCEPT_agent.md) — OkaPi: models, functions,
-  approvals, files, alerts, interface, phases. Accepted on 2026-12-29.
+- [CONCEPT_agent.md](specifications/CONCEPT_agent.md) — OkaPi: what it is, the owner's
+  decisions, links to the details. Accepted on 2026-12-29. The details, each subject in one
+  document only:
+  - [UX.md](specifications/UX.md) — use cases, keys
+  - [Design.md](specifications/Design.md) — pictures, colours, sizes, elements
+  - [Architecture.md](specifications/Architecture.md) — processes, protocol, models,
+    functions, approvals, monitor, storage
+  - [Testing.md](specifications/Testing.md) — levels of tests, safety tests
+  - [Deployment.md](specifications/Deployment.md) — versions on the device, updates, way back
+  - [Roadmap.md](specifications/Roadmap.md) — phases with goals, tasks, acceptance criteria
 - [VISION_pocket_shell.md](specifications/VISION_pocket_shell.md) — the prototype and the
   original plan.
 - [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](specifications/CLAUDE_CODE_BRIEF_pocketterm35_sway.md)
@@ -24,7 +32,8 @@ conflicts with them, they win. When they conflict with each other, the concept w
 Where documents go:
 
 - `specifications/` — what is to be built and why: concepts, visions, briefs, plans.
-  Written before the work; the status of each phase is kept there.
+  Written before the work. The state of OkaPi's phases is kept only in `Roadmap.md`: tick a
+  task when it is finished and checked.
 - `docs/` — what exists: the change log, keys, hardware findings, instructions.
   Written during and after the work.
 - The root keeps only `README.md`, `LICENSE` and this file, because GitHub and Claude
@@ -63,7 +72,7 @@ They are separate and independently deliverable:
 - Conversations are JSON lines files written by `pocket_shell/store.py`. For Claude they
   will also hold the id of the session; the session itself stays in Claude Code's store.
 - Claude comes with switching by hand first. Automatic routing is switched on after it has
-  passed its test (phase 6 of the concept).
+  passed its test (phase 6 of the roadmap).
 - The Claude Agent SDK runs in its own process with its own Python environment, like the
   Gemma worker. Events between window and workers contain nothing specific to one model.
 - Claude's transport is the **Claude Agent SDK for Python**, one long-lived session per
@@ -116,8 +125,9 @@ The application is copied to `~/pocket-shell/` on the device. It needs
 
 ## Build order
 
-The phases are in section 14 of the concept. Phase 0, measurements on the device, is next.
-Phases 4 (Files) and 5 (alerts) do not depend on Claude and can be moved forward.
+The phases are in [Roadmap.md](specifications/Roadmap.md). Phase 0, measurements on the
+device, is next. Files by keys (4.1 to 4.7) and the monitor without explanations (5.1 to
+5.7) do not depend on Claude and can be done any time after phase 1.
 
 Out of scope for v1: multiple simultaneous sessions or tabs, managing MCP servers /
 plugins / settings.json, anything needing a sidebar, and running on macOS or Windows.

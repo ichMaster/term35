@@ -17,8 +17,8 @@ Decided by the device owner on 2026-12-29. The application grows in this order:
    Terminal pages. The model is too weak for multi-step work on code.
 2. **OkaPi, the agent and main shell of the device.** Claude as a second model,
    automatic choice of the model, work on the system, files, alerts and a new interface.
-   Accepted on 2026-12-29 and described in [CONCEPT_agent.md](CONCEPT_agent.md). Where it
-   differs from this document, the concept applies.
+   Accepted on 2026-12-29 and described in [CONCEPT_agent.md](CONCEPT_agent.md) and the
+   documents it names. Where they differ from this document, they apply.
 
 The window talks to a model only through a small interface (start, send, stop, new
 conversation, close), so that a second model does not require changes to the window.
