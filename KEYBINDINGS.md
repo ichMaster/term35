@@ -20,6 +20,7 @@ matrix, bottom row). It is Sway's `$mod`.
 | `CMD+Shift+←` / `→` | previous / next workspace |
 | `CMD+Space` | floating on/off |
 | `Alt+Shift` | switch between English and Ukrainian |
+| tap `kbd` in the bar | show or hide the on-screen keyboard (Ukrainian; the globe key switches to English) |
 | `CMD+Shift+C` | reload the Sway config |
 | `CMD+Shift+E` | exit Sway (asks first) |
 | `CMD+Print` | screenshot to `~/screenshot-<date>.png` |

@@ -4,7 +4,7 @@
   "height": 16,
   "modules-left":   ["custom/launcher", "sway/workspaces"],
   "modules-center": ["clock"],
-  "modules-right":  ["sway/language", "network"],
+  "modules-right":  ["custom/keyboard", "custom/layout", "network"],
   "custom/launcher": {
     "format": "apps",
     "on-click": "pkill -x wofi || wofi --show drun",
@@ -12,7 +12,16 @@
   },
   "sway/workspaces": { "disable-scroll": true, "format": "{name}" },
   "clock":         { "format": "{:%H:%M}", "tooltip": false },
-  "sway/language": { "format": "{short}", "tooltip": false },
+  "custom/keyboard": {
+    "format": "kbd",
+    "on-click": "~/.config/waybar/keyboard.sh",
+    "tooltip": false
+  },
+  "custom/layout": {
+    "exec": "~/.config/waybar/layout.sh",
+    "format": "{}",
+    "tooltip": false
+  },
   "network": {
     "interval": 10,
     "max-length": 24,

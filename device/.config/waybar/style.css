@@ -3,6 +3,6 @@
 window#waybar { background: #1c1c1c; color: #d0d0d0; }
 #workspaces button { padding: 0 6px; color: #d0d0d0; background: transparent; }
 #workspaces button.focused { background: #2d5b8a; color: #ffffff; }
-#clock, #language, #network { padding: 0 6px; }
-#language { color: #ffffff; font-weight: bold; }
-#custom-launcher { padding: 0 18px; background: #3a3a3a; color: #ffffff; }
+#clock, #custom-layout, #network { padding: 0 6px; }
+#custom-layout { color: #ffffff; font-weight: bold; }
+#custom-launcher, #custom-keyboard { padding: 0 18px; background: #3a3a3a; color: #ffffff; }

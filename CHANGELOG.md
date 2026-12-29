@@ -23,7 +23,7 @@ against the device on 2026-12-26; G5, G6, G7 and G9 on 2026-12-29.
 | G8 Documentation | partial | done: `CHANGELOG.md`, `KEYBINDINGS.md`. `README.md` (first version). Left: run the install steps on a fresh card, final review |
 | G9 Battery | **closed** | not possible: the device reports no battery level to the system |
 
-Pocket Claude Shell (`VISION_pocket_claude_shell.md`): phases 1-5 not started.
+Pocket Shell (`VISION_pocket_shell.md`): prototype phase 1 in progress.
 
 ## 2026-09-09
 
@@ -805,6 +805,52 @@ Not taken, by decision of the device owner:
    analog input of the controller, and a failed flash leaves the device without a
    keyboard.
 
+### On-screen keyboard with a button in the bar
+
+- **Why:** the physical keys carry only English letters, so typing Ukrainian on them
+  is hard. Asked for by the device owner. The brief had the on-screen keyboard as an
+  optional step.
+- **Program:** `squeekboard`, already part of the system image. Nothing installed.
+- **Change:**
+
+  | File or setting | Purpose |
+  |---|---|
+  | `~/.config/waybar/config`, `style.css` | `kbd` button that shows and hides the keyboard |
+  | `~/.config/waybar/keyboard.sh` | the toggle; hiding ends the program |
+  | `~/.local/share/squeekboard/keyboards/terminal/ua.yaml` | Ukrainian layout: 33 letters and the apostrophe on the first page, plus Tab, Ctrl, Alt and arrows |
+  | `~/.local/share/squeekboard/keyboards/ua.yaml` | link to the same file, for other windows |
+  | `org.gnome.desktop.input-sources sources` | `[('xkb', 'ua'), ('xkb', 'us')]`, was `[('xkb', 'us')]`; the first one opens |
+  | `sm.puri.Squeekboard scale-in-horizontal-screen-orientation` | `2.0`, was `1.0` |
+
+- **Own layout:** squeekboard has no Ukrainian layout for terminal windows and shows
+  English there. It reads own layouts only from the directory named in
+  `SQUEEKBOARD_KEYBOARDSDIR`, which `keyboard.sh` sets.
+- **Size:** 200 of 480 physical px, about ten lines of terminal text remain. At the
+  default scale the keys were only 22 px high.
+- **Language:** the globe key switches between Ukrainian and English; the last choice
+  is remembered.
+- **Layout indicator replaced:** Waybar's `sway/language` went blank as soon as the
+  on-screen keyboard connected, because that device has no layout name.
+  `~/.config/waybar/layout.sh` now shows the layout of the physical keyboard only.
+  `start.sh` ends the previous copy of it on every reload.
+- **Verified** with taps sent through the touchscreen device: every letter, a capital
+  letter, apostrophe, space and Enter in a terminal; switching to English; hiding;
+  typing in both layouts on the physical keyboard afterwards.
+- **Reverse:** remove `custom/keyboard` from `~/.config/waybar/config` and run
+  `swaymsg reload`; delete `~/.config/waybar/keyboard.sh` and
+  `~/.local/share/squeekboard`; then `gsettings reset org.gnome.desktop.input-sources
+  sources` and `gsettings reset sm.puri.Squeekboard
+  scale-in-horizontal-screen-orientation`.
+
+### Packages for Pocket Shell
+
+- **Change:** `sudo apt-get install -y gir1.2-adw-1 gir1.2-gtk-4.0` (also installs
+  `gir1.2-graphene-1.0`), and a first copy of the application in `~/pocket-shell/`.
+  It is not in the menu yet.
+- **Why:** Python access to GTK 4 and libadwaita for the prototype.
+- **Reverse:** `sudo apt-get remove gir1.2-adw-1 gir1.2-gtk-4.0
+  gir1.2-graphene-1.0` and `rm -r ~/pocket-shell`.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
@@ -818,7 +864,7 @@ Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
 | Waybar | bottom bar, started by Sway through `~/.config/waybar/start.sh`. `graphical-session.target` is inactive under Sway, so `waybar.service` does not start a second bar |
 | Launcher | `wofi`, two-column grid; `$mod+d` or the `apps` button in the bar opens and closes it |
 | Battery | no level available to the system; closed at G9 |
-| Keyboard | English (US) and Ukrainian, switched with Alt+Shift |
+| Keyboard | English (US) and Ukrainian, switched with Alt+Shift; on-screen keyboard behind the `kbd` button |
 | Local model | Gemma 4 E2B in `~/llm`, started from the menu as "LLM Chat"; 2.0 GB of disk space left |
 
 ### Full rollback to the stock desktop

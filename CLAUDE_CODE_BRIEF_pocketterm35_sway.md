@@ -414,7 +414,8 @@ is reviewed for completeness against the device rather than extended.
 
 ### Optional — On-screen keyboard (Task 7)
 
-**Status:** skipped. The physical keyboard works.
+**Status:** done (2026-12-29) with `squeekboard`, on request: the physical keys have
+no Ukrainian letters. Opened and closed by the `kbd` button in the bar.
 
 Enable `wvkbd` (in the Trixie repo, 0.15-1) or `squeekboard` (already installed)
 **only if the physical keyboard is unavailable**. Skipped by default: the

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pocket Shell
+GenericName=Local language model
+Comment=Chat window for the language model on this device
+Exec=env PYTHONPATH=/home/ich/pocket-shell python3 -m pocket_shell
+Icon=user-available
+Terminal=false
+Categories=Utility;
+Keywords=llm;chat;gemma;claude;ai;

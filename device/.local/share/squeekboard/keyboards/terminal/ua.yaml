@@ -1,0 +1,410 @@
+# Language: Ukrainian
+# Ukrainian layout for squeekboard, made from its terminal/us.yaml (term35 project).
+# squeekboard has no Ukrainian layout for terminal windows and shows English there.
+# Letters are in the usual order; the apostrophe is next to the letters.
+---
+outlines:
+    default:       { width: 40.41,   height: 52     }
+    action:        { width: 67.35,   height: 52     }
+    change-view:   { width: 60.615,  height: 52     }
+    change-view-2: { width: 67.35,   height: 52     }
+    halfwidth:     { width: 20.205,  height: 52     }
+    large:         { width: 60.615,  height: 52     }
+    narrow:        { width: 30.307,  height: 52     }
+    letter:        { width: 33.675,  height: 52     }
+    side:          { width: 50.512,  height: 52     }
+    space-short:   { width: 101.02,  height: 52     }
+    small-row:     { width: 50.512,  height: 27.725 }
+    spaceline:     { width: 148.17,  height: 52     }
+    special:       { width: 60.615,  height: 52     }
+    special-2:     { width: 60.615,  height: 52     }
+    special-3:     { width: 67.35,   height: 52     }
+
+views:
+    base:
+        - "Tab-small Ctrl Alt Shift ↑ ↓ ← →"
+        - "й ц у к е н г ш щ з х ї"
+        - "ф і в а п р о л д ж є apostrophe"
+        - "show_upper-ua я ч с м и т ь б ю BackSpace-ua"
+        - "show_numbers-ua preferences-ua ґ space-ua comma period show_actions-ua Return-ua"
+    upper:
+        - "Tab-small Ctrl Alt Shift PageUp PageDown Home End"
+        - "Й Ц У К Е Н Г Ш Щ З Х Ї"
+        - "Ф І В А П Р О Л Д Ж Є quotedbl"
+        - "show_upper-ua Я Ч С М И Т Ь Б Ю BackSpace-ua"
+        - "show_numbers-ua preferences-ua Ґ space-ua question exclam show_actions-ua Return-ua"
+    numbers:
+        - "Tab-small Ctrl Alt Shift ↑ ↓ ← →"
+        - "1 2 3 4 5 6 7 8 9 0"
+        - "\\ * # $ / & - + ( ) _"
+        - "show_symbols , \" ' : ; ! ? BackSpace"
+        - "show_letters preferences space . Return"
+    symbols:
+        - "Tab-small Ctrl Alt Shift ↑ ↓ ← →"
+        - "~ ` · √ π τ ÷ × ¶ @"
+        - "\\ © ® £ € ¥ ^ ° { } _"
+        - "show_numbers_from_symbols % | < > = [ ] BackSpace"
+        - "show_letters preferences space . Return"
+    actions:
+        - "Tab-small Ctrl Alt Shift PageUp PageDown Home End"
+        - "F1  F2  F3  F4  F5  F6"
+        - "F7  F8  F9  F10 F11 F12"
+        - "Esc Tab Pause Insert Up Del"
+        - "show_letters_actions Menu Break Left Down Right"
+
+buttons:
+    show_upper:
+        action:
+            locking:
+                lock_view: "upper"
+                unlock_view: "base"
+        outline: "change-view"
+        icon: "key-shift"
+    BackSpace:
+        outline: "special-2"
+        icon: "edit-clear-symbolic"
+        action: "erase"
+    preferences:
+        action: "show_prefs"
+        outline: "special"
+        icon: "keyboard-mode-symbolic"
+    show_numbers:
+        action:
+            set_view: "numbers"
+        outline: "change-view-2"
+        label: "123"
+    show_numbers_from_symbols:
+        action:
+            set_view: "numbers"
+        outline: "change-view"
+        label: "123"
+    show_letters:
+        action:
+            set_view: "base"
+        outline: "change-view-2"
+        label: "ABC"
+    show_letters_actions:
+        action:
+            set_view: "base"
+        outline: "change-view-2"
+        label: "ABC"
+    show_symbols:
+        action:
+            set_view: "symbols"
+        outline: "change-view"
+        label: "τ=\\"
+    show_actions:
+        action:
+            set_view: "actions"
+        outline: "change-view"
+        label: ">_"
+    .:
+        outline: "large"
+    space:
+        outline: "spaceline"
+        text: " "
+    Return:
+        outline: "special-3"
+        icon: "key-enter"
+        keysym: "Return"
+    F1:
+        outline: "action"
+        keysym: "F1"
+    F2:
+        outline: "action"
+        keysym: "F2"
+    F3:
+        outline: "action"
+        keysym: "F3"
+    F4:
+        outline: "action"
+        keysym: "F4"
+    F5:
+        outline: "action"
+        keysym: "F5"
+    F6:
+        outline: "action"
+        keysym: "F6"
+    F7:
+        outline: "action"
+        keysym: "F7"
+    F8:
+        outline: "action"
+        keysym: "F8"
+    F9:
+        outline: "action"
+        keysym: "F9"
+    F10:
+        outline: "action"
+        keysym: "F10"
+    F11:
+        outline: "action"
+        keysym: "F11"
+    F12:
+        outline: "action"
+        keysym: "F12"
+    Esc:
+        outline: "action"
+        keysym: "Escape"
+    Tab:
+        outline: "action"
+        keysym: "Tab"
+    Tab-small:
+        outline: "small-row"
+        keysym: "Tab"
+        label: "Tab"
+    Del:
+        outline: "action"
+        keysym: "Delete"
+    Insert:
+        outline: "action"
+        keysym: "Insert"
+    Menu:
+        outline: "action"
+        keysym: "Menu"
+    Pause:
+        outline: "action"
+        keysym: "Pause"
+    Break:
+        outline: "action"
+        keysym: "Break"
+    Home:
+        outline: "small-row"
+        keysym: "Home"
+    End:
+        outline: "small-row"
+        keysym: "End"
+    PageUp:
+        outline: "small-row"
+        keysym: "Page_Up"
+        label: "Page ↑"
+    PageDown:
+        outline: "small-row"
+        keysym: "Page_Down"
+        label: "Page ↓"
+    "↑":
+        outline: "small-row"
+        keysym: "Up"
+    "↓":
+        outline: "small-row"
+        keysym: "Down"
+    "←":
+        outline: "small-row"
+        keysym: "Left"
+    "→":
+        outline: "small-row"
+        keysym: "Right"
+    Up:
+        label: "↑"
+        outline: "action"
+        keysym: "Up"
+    Left:
+        label: "←"
+        outline: "action"
+        keysym: "Left"
+    Down:
+        label: "↓"
+        outline: "action"
+        keysym: "Down"
+    Right:
+        label: "→"
+        outline: "action"
+        keysym: "Right"
+    Ctrl:
+        modifier: "Control"
+        outline: "small-row"
+        label: "Ctrl"
+    Alt:
+        modifier: "Alt"
+        outline: "small-row"
+        label: "Alt"
+    Shift:
+        modifier: "Shift"
+        outline: "small-row"
+        label: "Shift"
+    "\\":
+        outline: "halfwidth"
+    _:
+        outline: "halfwidth"
+    show_upper-ua:
+        action:
+            locking:
+                lock_view: "upper"
+                unlock_view: "base"
+        outline: "side"
+        icon: "key-shift"
+    BackSpace-ua:
+        outline: "side"
+        icon: "edit-clear-symbolic"
+        action: "erase"
+    show_numbers-ua:
+        action:
+            set_view: "numbers"
+        outline: "side"
+        label: "123"
+    preferences-ua:
+        action: "show_prefs"
+        outline: "default"
+        icon: "keyboard-mode-symbolic"
+    show_actions-ua:
+        action:
+            set_view: "actions"
+        outline: "default"
+        label: ">_"
+    space-ua:
+        outline: "space-short"
+        text: " "
+    Return-ua:
+        outline: "change-view"
+        icon: "key-enter"
+        keysym: "Return"
+    apostrophe:
+        outline: "letter"
+        text: "'"
+    quotedbl:
+        outline: "letter"
+        text: '"'
+    comma:
+        outline: "letter"
+        text: ","
+    period:
+        outline: "letter"
+        text: "."
+    question:
+        outline: "letter"
+        text: "?"
+    exclam:
+        outline: "letter"
+        text: "!"
+    й:
+        outline: "letter"
+    ц:
+        outline: "letter"
+    у:
+        outline: "letter"
+    к:
+        outline: "letter"
+    е:
+        outline: "letter"
+    н:
+        outline: "letter"
+    г:
+        outline: "letter"
+    ш:
+        outline: "letter"
+    щ:
+        outline: "letter"
+    з:
+        outline: "letter"
+    х:
+        outline: "letter"
+    ї:
+        outline: "letter"
+    ф:
+        outline: "letter"
+    і:
+        outline: "letter"
+    в:
+        outline: "letter"
+    а:
+        outline: "letter"
+    п:
+        outline: "letter"
+    р:
+        outline: "letter"
+    о:
+        outline: "letter"
+    л:
+        outline: "letter"
+    д:
+        outline: "letter"
+    ж:
+        outline: "letter"
+    є:
+        outline: "letter"
+    я:
+        outline: "letter"
+    ч:
+        outline: "letter"
+    с:
+        outline: "letter"
+    м:
+        outline: "letter"
+    и:
+        outline: "letter"
+    т:
+        outline: "letter"
+    ь:
+        outline: "letter"
+    б:
+        outline: "letter"
+    ю:
+        outline: "letter"
+    ґ:
+        outline: "letter"
+    Й:
+        outline: "letter"
+    Ц:
+        outline: "letter"
+    У:
+        outline: "letter"
+    К:
+        outline: "letter"
+    Е:
+        outline: "letter"
+    Н:
+        outline: "letter"
+    Г:
+        outline: "letter"
+    Ш:
+        outline: "letter"
+    Щ:
+        outline: "letter"
+    З:
+        outline: "letter"
+    Х:
+        outline: "letter"
+    Ї:
+        outline: "letter"
+    Ф:
+        outline: "letter"
+    І:
+        outline: "letter"
+    В:
+        outline: "letter"
+    А:
+        outline: "letter"
+    П:
+        outline: "letter"
+    Р:
+        outline: "letter"
+    О:
+        outline: "letter"
+    Л:
+        outline: "letter"
+    Д:
+        outline: "letter"
+    Ж:
+        outline: "letter"
+    Є:
+        outline: "letter"
+    Я:
+        outline: "letter"
+    Ч:
+        outline: "letter"
+    С:
+        outline: "letter"
+    М:
+        outline: "letter"
+    И:
+        outline: "letter"
+    Т:
+        outline: "letter"
+    Ь:
+        outline: "letter"
+    Б:
+        outline: "letter"
+    Ю:
+        outline: "letter"
+    Ґ:
+        outline: "letter"

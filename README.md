@@ -6,8 +6,9 @@ into Sway: every application is a full-width tab, and a thin bar shows
 workspaces, clock, keyboard layout and Wi-Fi. The stock Raspberry Pi OS desktop
 stays installed and can be restored with one command.
 
-The repository also holds the plan for Pocket Claude Shell, a native front end
-for Claude Code on this device. No code for it exists yet.
+The repository also holds Pocket Shell, a native chat application for this device.
+Its prototype works with a language model that runs on the device itself. Claude is
+planned as a second model after that.
 
 ## Status
 
@@ -16,11 +17,12 @@ for Claude Code on this device. No code for it exists yet.
 | Sway session, key bindings, touch, GPU rendering | works |
 | Waybar with keyboard layout indicator | works |
 | English and Ukrainian layouts, Alt+Shift | works |
+| On-screen keyboard with Ukrainian letters | works |
 | Local language model (Gemma 4 E2B) in the menu | works |
 | Full-screen launcher, opened by key or by touch | works |
 | Return to the stock desktop | works, tested in both directions |
 | Battery level | not available, see [Battery](#battery) |
-| Pocket Claude Shell | planned |
+| Pocket Shell, a chat window for the local model | prototype, in progress |
 
 Details per step are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -33,7 +35,8 @@ Details per step are in [CHANGELOG.md](CHANGELOG.md).
 | [KEYBINDINGS.md](KEYBINDINGS.md) | keys, including the Fn layer |
 | [G1_FINDINGS.md](G1_FINDINGS.md) | hardware facts: display, input, battery, audio |
 | [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](CLAUDE_CODE_BRIEF_pocketterm35_sway.md) | plan for the Sway setup, with checks for each step |
-| [VISION_pocket_claude_shell.md](VISION_pocket_claude_shell.md) | plan for Pocket Claude Shell |
+| [VISION_pocket_shell.md](VISION_pocket_shell.md) | plan for Pocket Shell |
+| [pocket_shell/](pocket_shell/), [tests/](tests/) | code of Pocket Shell and its tests |
 
 ## Install
 
@@ -51,7 +54,13 @@ fresh SD card yet.
 3. Copy `device/.config/` into `~/.config/`. Files refer to `/home/ich`; change
    this in `sway/config` if your user name is different. Copy
    `device/.local/share/applications/chromium.desktop` to the same place in your
-   home directory, or Chromium asks for a keyring password at every start.
+   home directory, or Chromium asks for a keyring password at every start. For the
+   on-screen keyboard copy `device/.local/share/squeekboard/` too and run:
+
+   ```bash
+   gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'ua'), ('xkb', 'us')]"
+   gsettings set sm.puri.Squeekboard scale-in-horizontal-screen-orientation 2.0
+   ```
 4. Append the block marked `Sway migration` from `device/.profile` to your
    `~/.profile`. Keep its conditions: `~/.profile` also runs on SSH logins, and
    without them every login would try to start Sway.

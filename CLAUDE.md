@@ -6,10 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The device environment is partly done: see the status lines in the brief and the
 Progress table in [CHANGELOG.md](CHANGELOG.md). Its configuration files are in
-[device/](device/). Pocket Claude Shell has no source code, build system or tests
-yet. Two design documents:
+[device/](device/). The application is at the **prototype** stage: a chat window for
+the local Gemma model, without Claude. Read "Scope: the prototype comes first" in the
+vision before working on it. Two design documents:
 
-- [VISION_pocket_claude_shell.md](VISION_pocket_claude_shell.md) — the product:
+- [VISION_pocket_shell.md](VISION_pocket_shell.md) — the product:
   a native handheld front end for Claude Code.
 - [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](CLAUDE_CODE_BRIEF_pocketterm35_sway.md)
   — the device it runs on: turning a Waveshare PocketTerm35 into a Sway kiosk.
@@ -33,7 +34,7 @@ They are separate and independently deliverable:
    administration over SSH against real hardware, not code in this repo. Output
    is config files under `~/.config/{sway,waybar,nwg-drawer,foot}` on the
    device, plus `CHANGELOG.md` and `README.md` here.
-2. **Pocket Claude Shell (the vision).** A Python 3 / GTK4 / libadwaita app that
+2. **Pocket Shell (the vision).** A Python 3 / GTK4 / libadwaita app that
    wraps the Claude Agent SDK. This is what gets built in this repo.
 
 ## Architecture decisions already taken (do not relitigate)
@@ -41,7 +42,12 @@ They are separate and independently deliverable:
 - Python 3, GTK4 + libadwaita via PyGObject; terminal via VTE (vte4). Every
   dependency must be installable from Raspberry Pi OS apt — no source builds, no
   Electron, no WebKit.
-- Transport is the **Claude Agent SDK for Python**, one long-lived session per
+- The prototype uses the local model through LiteRT-LM, in its own process
+  (`pocket_shell/gemma_worker.py`, Python of `~/llm/venv`). The window knows only the
+  `Backend` class in `pocket_shell/backend.py`; keep GTK out of that module.
+- Claude comes after the prototype, with manual switching between models.
+  Auto-routing comes later still and is off until the user turns it on.
+- Claude's transport is the **Claude Agent SDK for Python**, one long-lived session per
   chat. Raw stream-json is never parsed directly. `can_use_tool` drives the
   permission UI; `interrupt()` drives Stop. The app never reimplements agent
   logic, permissions, or session storage — sessions live in Claude Code's own
@@ -77,9 +83,20 @@ only package source, never remove the stock desktop (it is the fallback), back
 up every system file before editing it, record every change in `CHANGELOG.md`,
 and verify each step on the device before moving to the next.
 
+## Commands
+
+```bash
+python3 -m unittest discover -s tests -t .      # tests, no display or model needed
+PYTHONPATH=~/pocket-shell python3 -m pocket_shell    # run, on the device
+```
+
+The application is copied to `~/pocket-shell/` on the device. It needs
+`gir1.2-gtk-4.0` and `gir1.2-adw-1` from apt.
+
 ## Build order
 
-Phases from the vision, in order: (1) transport spike — SDK session in a bare
+First the prototype phases listed in the vision. Then the phases with Claude, in
+order: (1) transport spike — SDK session in a bare
 `GtkTextView` with send/receive, y/n permission callback, Stop; (2) the Chat page
 proper; (3) diff overlay and sound notification; (4) Files and Terminal pages
 in-app; (5) polish and packaging. Until phase 4, Files and Terminal are stood in
