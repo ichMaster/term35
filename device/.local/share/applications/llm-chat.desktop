@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LLM Chat
+GenericName=Local language model
+Comment=Chat with Gemma 4 E2B on this device, no network needed
+Exec=/home/ich/llm/chat.sh
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
+Keywords=llm;chat;gemma;ai;

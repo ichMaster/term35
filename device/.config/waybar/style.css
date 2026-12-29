@@ -1,0 +1,7 @@
+/* PocketTerm35 status bar. Plain text only: no icon fonts, no emoji. */
+* { font-family: "DejaVu Sans"; font-size: 11px; min-height: 0; border: none; border-radius: 0; }
+window#waybar { background: #1c1c1c; color: #d0d0d0; }
+#workspaces button { padding: 0 6px; color: #d0d0d0; background: transparent; }
+#workspaces button.focused { background: #2d5b8a; color: #ffffff; }
+#clock, #language, #network { padding: 0 6px; }
+#language { color: #ffffff; font-weight: bold; }

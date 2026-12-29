@@ -1,0 +1,19 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 16,
+  "modules-left":   ["sway/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right":  ["sway/language", "network"],
+  "sway/workspaces": { "disable-scroll": true, "format": "{name}" },
+  "clock":         { "format": "{:%H:%M}", "tooltip": false },
+  "sway/language": { "format": "{short}", "tooltip": false },
+  "network": {
+    "interval": 10,
+    "max-length": 24,
+    "format-wifi":         "{essid} {signalStrength}%",
+    "format-ethernet":     "eth",
+    "format-disconnected": "no net",
+    "tooltip": false
+  }
+}

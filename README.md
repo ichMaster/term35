@@ -1,0 +1,91 @@
+# term35
+
+Sway setup for the Waveshare PocketTerm35, a handheld with a Raspberry Pi 5, a
+3.5-inch 640x480 touchscreen and a 67-key keyboard. The device starts straight
+into Sway: every application is a full-width tab, and a thin bar shows
+workspaces, clock, keyboard layout and Wi-Fi. The stock Raspberry Pi OS desktop
+stays installed and can be restored with one command.
+
+The repository also holds the plan for Pocket Claude Shell, a native front end
+for Claude Code on this device. No code for it exists yet.
+
+## Status
+
+| Part | State |
+|---|---|
+| Sway session, key bindings, touch, GPU rendering | works |
+| Waybar with keyboard layout indicator | works |
+| English and Ukrainian layouts, Alt+Shift | works |
+| Local language model (Gemma 4 E2B) in the menu | works |
+| Full-screen launcher with touch button | not done |
+| Return to the stock desktop | documented, not tested |
+| Battery level | not available: the hardware does not report it to the system |
+| Pocket Claude Shell | planned |
+
+Details per step are in [CHANGELOG.md](CHANGELOG.md).
+
+## Files
+
+| Path | Contents |
+|---|---|
+| [device/](device/) | configuration files from the device, same layout as the home directory |
+| [CHANGELOG.md](CHANGELOG.md) | every change made to the device and how to undo it |
+| [KEYBINDINGS.md](KEYBINDINGS.md) | keys, including the Fn layer |
+| [G1_FINDINGS.md](G1_FINDINGS.md) | hardware facts: display, input, battery, audio |
+| [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](CLAUDE_CODE_BRIEF_pocketterm35_sway.md) | plan for the Sway setup, with checks for each step |
+| [VISION_pocket_claude_shell.md](VISION_pocket_claude_shell.md) | plan for Pocket Claude Shell |
+
+## Install
+
+These steps are put together from the change log. They have not been run on a
+fresh SD card yet.
+
+1. Write 64-bit Raspberry Pi OS **with desktop** (Debian 13, Trixie) to the card.
+   In Raspberry Pi Imager set the user, Wi-Fi and SSH with a public key.
+2. Install the packages:
+
+   ```bash
+   sudo apt install sway waybar foot wofi wl-clipboard wev
+   ```
+
+3. Copy `device/.config/` into `~/.config/`. Files refer to `/home/ich`; change
+   this in `sway/config` if your user name is different.
+4. Append the block marked `Sway migration` from `device/.profile` to your
+   `~/.profile`. Keep its conditions: `~/.profile` also runs on SSH logins, and
+   without them every login would try to start Sway.
+5. Turn on console autologin in `raspi-config`, then:
+
+   ```bash
+   sudo systemctl set-default multi-user.target && sudo reboot
+   ```
+
+If SSH refuses to connect after the card was rewritten, the host key has changed.
+Run `ssh-keygen -R <device-ip>` first.
+
+### Local language model (optional)
+
+Needs about 3.5 GB of disk space. Measured on the 4 GB Pi 5: 8.5 tokens/s, up to
+1.6 GB of memory.
+
+```bash
+mkdir -p ~/llm/models && python3 -m venv ~/llm/venv
+~/llm/venv/bin/pip install litert-lm
+curl -L -o ~/llm/models/gemma-4-E2B-it.litertlm \
+  https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm
+```
+
+Then copy `device/llm/chat.sh` to `~/llm/` and
+`device/.local/share/applications/llm-chat.desktop` to
+`~/.local/share/applications/`, and correct the path in its `Exec` line.
+
+## Return to the stock desktop
+
+```bash
+sudo systemctl set-default graphical.target && sudo reboot
+```
+
+Back to Sway: the same command with `multi-user.target`.
+
+## License
+
+[MIT](LICENSE)

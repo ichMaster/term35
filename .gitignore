@@ -1,0 +1,5 @@
+# Connection details with passwords. Never commit.
+term35-connect.txt
+
+.DS_Store
+__pycache__/

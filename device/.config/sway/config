@@ -1,0 +1,152 @@
+# Sway configuration - PocketTerm35 (term35 project)
+# Target: 640x480 3.5" panel, 67-key keyboard, Goodix capacitive touch.
+# Hardware facts this relies on are recorded in G1_FINDINGS.md.
+
+### Output ------------------------------------------------------------------
+# Panel is 640x480 upright; no transform needed (G1).
+# scale 1.25 gives an effective 512x384. The product vision asks for an
+# effective width of ~430-510 px so text stays readable at arm's length.
+output HDMI-A-1 mode 640x480 position 0,0 scale 1.25
+output HDMI-A-1 bg #1c1c1c solid_color
+
+### Input -------------------------------------------------------------------
+# Touch mapped to the output. Do NOT add a calibration_matrix here.
+#
+# A 90-degree calibration matrix was tried and REVERTED: it broke touch.
+# The reasoning that led to it was wrong, and the mistake is worth recording.
+# `libinput debug-events` on the raw device reports coordinates in the panel's
+# own orientation, which for this Goodix unit does look rotated 90 degrees
+# relative to the display. But that raw reading is not what applications
+# receive - the stack already transforms it correctly, and touch worked as
+# shipped. Adding a matrix introduced a second rotation.
+#
+# Lesson: raw libinput coordinates are not evidence about what the user
+# actually experiences. Verify touch by tapping real UI elements, not by
+# reading device-level numbers.
+input "type:touch" map_to_output HDMI-A-1
+
+input "type:keyboard" {
+    # English and Ukrainian; Alt+Shift switches between them.
+    xkb_layout us,ua
+    xkb_options grp:alt_shift_toggle
+    repeat_delay 400
+    repeat_rate 30
+}
+
+### Appearance --------------------------------------------------------------
+# One thing on screen at a time: no borders, no title bars, no gaps.
+default_border none
+default_floating_border none
+font pango:DejaVu Sans 10
+gaps inner 0
+gaps outer 0
+hide_edge_borders both
+
+### Modifier ----------------------------------------------------------------
+# Mod4 = the CMD key (Keycode.WINDOWS in the RP2040 matrix, bottom row).
+# Confirmed working on this unit.
+# If a future unit lacks it, add `xkb_options caps:super` to the keyboard
+# input block above and Caps Lock becomes Super instead. Alt is deliberately
+# NOT used as the modifier: it would steal Alt+key from the shell, vim and
+# tmux on a device built for terminal work.
+set $mod Mod4
+set $term foot
+set $menu wofi --show drun
+
+### Bindings ----------------------------------------------------------------
+bindsym $mod+Return exec $term
+# Launcher as a TOGGLE, not a plain launch.
+# Two reasons this must toggle:
+#  1. wofi is a layer-shell surface that takes an EXCLUSIVE keyboard grab.
+#     Every extra instance stacks another grab, and with one stuck open no
+#     window can be focused and no binding fires at all.
+#  2. This keyboard has no dedicated Escape key - Escape lives on the Fn
+#     layer - so dismissing wofi the usual way is awkward.
+# `pkill -x wofi` returns non-zero when nothing was killed, so `||` then
+# starts it. Pressing $mod+d again closes it.
+# --to-code: match the physical key, so that letters also work in the Ukrainian layout.
+bindsym --to-code $mod+d exec pkill -x wofi || $menu
+bindsym --to-code $mod+q kill
+bindsym --to-code $mod+Shift+c reload
+bindsym --to-code $mod+Shift+e exec swaynag -t warning -m "Exit Sway?" -B "Exit" "swaymsg exit"
+
+# --- Moving between open applications (the common case) -------------------
+# With workspace_layout tabbed, every open app is a tab in the SAME workspace,
+# so switching apps means moving focus between tabs - not changing workspace.
+# These are the bindings that get used constantly.
+# Each is prefixed with `fullscreen disable` for a measured reason: while a
+# window is fullscreen, Sway spends the first `focus left/right` on LEAVING
+# fullscreen and does not move focus at all. Pressing the key looked like
+# nothing happened - the tab bar is hidden in fullscreen, so there was no
+# visual feedback either.
+#
+# Chaining makes one press do the right thing in both states:
+#   fullscreen -> leaves fullscreen AND switches tab
+#   normal     -> `fullscreen disable` is a no-op, focus just moves
+bindsym $mod+Right fullscreen disable; focus right
+bindsym $mod+Left fullscreen disable; focus left
+bindsym $mod+Tab fullscreen disable; focus next
+bindsym $mod+Shift+Tab fullscreen disable; focus prev
+
+# --- Moving between workspaces (occasional) -------------------------------
+# Note: `workspace next/prev` only cycles workspaces that already EXIST. With
+# a single workspace it silently does nothing, which is why these are on
+# Shift and the numbered ones below are the reliable way to reach a new one.
+bindsym $mod+Shift+Right workspace next
+bindsym $mod+Shift+Left workspace prev
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+
+# --- Moving a window to another workspace ---------------------------------
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+
+bindsym --to-code $mod+f fullscreen toggle
+
+# Guaranteed escape from fullscreen, including fullscreen the APPLICATION
+# requested itself (Chromium's F11, a video player, a game).
+#
+# This matters more here than on a normal desktop. A client in fullscreen
+# hides both its own chrome and the Sway tab bar, and on this keyboard the
+# usual ways out are hidden behind the Fn layer - F11 is Fn+O, Escape is
+# Fn+Q - so the screen looks frozen when it is merely covered. `fullscreen
+# disable` always exits, whoever asked for fullscreen.
+bindsym --to-code $mod+Shift+f fullscreen disable
+
+bindsym $mod+space floating toggle
+
+# Screenshot to a timestamped file in $HOME.
+# Print is free for games (H11V binds it to the hotbar); screenshots moved to $mod+Print
+bindsym $mod+Print exec grim "$HOME/screenshot-$(date +%Y%m%d-%H%M%S).png"
+
+# No brightness or volume bindings exist by design: the RP2040 handles both
+# entirely on-device via PWM and emits no key codes to the host (G1).
+# For reference, those keys are:
+#   Fn+"+" / Fn+"-"   brightness   (PWM GP20)
+#   Fn+"E" / Fn+"R"   volume       (PWM GP18)
+#   Fn+"W"            mute         (GPIO GP19)
+
+### Behaviour ---------------------------------------------------------------
+# "Nothing ever splits the screen." A tabbed workspace layout guarantees this
+# structurally: every window in a workspace is a full-size tab.
+#
+# `for_window fullscreen enable` was tried first and rejected - it only
+# fullscreens the NEW window, leaving earlier ones tiled underneath. With
+# three terminals open that produced two 171px-wide columns hidden behind the
+# fullscreen window, which reappeared the moment it was closed.
+workspace_layout tabbed
+focus_follows_mouse no
+
+# $mod+f still hides the tab bar when a window needs the full 384 px.
+
+
+### Status bar ----------------------------------------------------------------
+# Started by Sway, not by systemd, so that it lives exactly as long as the session.
+# Files: ~/.config/waybar/config and ~/.config/waybar/style.css
+bar {
+    swaybar_command /home/ich/.config/waybar/start.sh
+}
