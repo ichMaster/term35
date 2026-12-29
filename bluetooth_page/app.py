@@ -98,8 +98,10 @@ class DevicesPage(Gtk.Box):
         self.list = Gtk.ListBox()
         self.list.connect("row-activated", lambda _list, row: self.bluetooth.activate(row.path))
         self.list.set_placeholder(Gtk.Label(
-            label="No devices yet.\nPut the headphones in pairing mode:\n"
-                  "case open, hold its button until the light blinks white.",
+            label="No devices yet. AirPods: open the case, then\n"
+                  "double-tap its front (AirPods 4, Pro 3)\n"
+                  "or hold the button on its back (older ones)\n"
+                  "until the light flashes white.",
             justify=Gtk.Justification.CENTER, margin_top=60))
         self.append(top)
         self.append(Gtk.ScrolledWindow(vexpand=True, child=self.list, hscrollbar_policy=Gtk.PolicyType.NEVER))
