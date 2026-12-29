@@ -902,8 +902,11 @@ Not taken, by decision of the device owner:
   Bluetooth list; headphones paired before are connected at the start.
 - **Measured** with a phrase made by RHVoice and played into a virtual microphone:
   8 s of speech became text in 6.0 s, the voice started 3.4 s after that. The window
-  takes 39 MB, the model process up to 1.5 GB of resident memory. One recording is
-  limited to 29 s.
+  takes 39 MB, the model process up to 1.5 GB of resident memory.
+- **Long dictation, up to 5 minutes:** the model accepts 30 s at a time, so the
+  recording is cut in pauses into pieces of 10-20 s, and each is recognised while the
+  dictation goes on. Tried with 56 s of synthetic speech: 118 of 119 words correct, the
+  text was complete 14 s after Done. Five minutes have not been tried.
 - **Voices:** the Voice button (`V`) goes through `natalia`, `marianna`, `anatol` and
   `volodymyr`; each one introduces itself. The choice is kept in
   `~/.config/voice-demo/voice`.
@@ -911,12 +914,14 @@ Not taken, by decision of the device owner:
   of the answer were missing. The system starts to send sound within 0.15 s, so the
   rest is lost in the radio link or the headphones. The demo now plays silence from the
   moment the answer is requested, at least 1.5 s before the first word.
-- **Two problems found and fixed on the way:**
+- **Three problems found and fixed on the way:**
   1. Without a microphone the system records what the loudspeaker plays. The demo now
      checks that the default source is a microphone.
   2. In LiteRT-LM 0.21 a conversation that was stopped once gives only empty answers.
      `gemma_worker.py` now continues in a new conversation with the same history. This
      concerned Pocket Shell as well.
+  3. The model left out a dictated sentence that began with "tell me". The instruction
+     now says to write down requests as well and not to answer them.
 - **Not tried yet:** sound from the loudspeaker.
 - **Reverse:** `rm -r ~/pocket-shell/voice_demo ~/.config/voice-demo
   ~/.local/share/applications/voice-demo.desktop`.

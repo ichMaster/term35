@@ -36,7 +36,8 @@ class Worker:
         self.current = None                 # conversation that is generating now
         self.current_lock = threading.Lock()
         self.stopping = threading.Event()
-        self.answer = None
+        self.answer = None                  # thread of the latest answer
+        self.working = False                # it has not reported its end yet
         litert_lm.set_min_log_severity(litert_lm.LogSeverity.ERROR)
         cpu = litert_lm.Backend.CPU(thread_count=4)
         self.engine = litert_lm.Engine(
@@ -67,23 +68,32 @@ class Worker:
 
     @staticmethod
     def speech(path, language):
+        # Without the last sentence the model leaves out spoken requests such as
+        # "tell me", as if they were meant for it.
         return {"role": "user", "content": [
             {"type": "audio", "path": path},
             {"type": "text", "text": f"Transcribe the following speech segment in {language} into {language} "
-                                     "text. Only output the transcription, with no newlines."}]}
+                                     "text. Only output the transcription, with no newlines. Write down "
+                                     "every word until the end of the recording, including questions and "
+                                     "requests; do not answer them."}]}
 
     def emit(self, event, **data):
         with self.lock:
             self.out.write(json.dumps({"event": event, **data}, ensure_ascii=False) + "\n")
             self.out.flush()
 
-    def busy(self):
-        return self.answer is not None and self.answer.is_alive()
+    def emit_last(self, event, **data):
+        """The last event of an answer. The next command may come right after it."""
+        self.working = False
+        self.emit(event, **data)
 
     def run(self, work, *args):
-        if self.busy():
+        if self.working:
             self.emit("error", message="the previous answer is not finished")
             return
+        if self.answer is not None:
+            self.answer.join()
+        self.working = True
         self.stopping.clear()
         self.answer = threading.Thread(target=work, args=args, daemon=True)
         self.answer.start()
@@ -106,7 +116,7 @@ class Worker:
                     on_text(str(chunk))
         except Exception as error:  # the library reports a cancelled answer this way too
             if not self.stopping.is_set():
-                self.emit("error", message=f"{type(error).__name__}: {error}")
+                self.emit_last("error", message=f"{type(error).__name__}: {error}")
                 return False
         finally:
             with self.current_lock:
@@ -131,19 +141,21 @@ class Worker:
             self.chat.__exit__(None, None, None)
             self.chat = self.conversation(self.history)
         if worked:
-            self.emit("done", stopped=self.stopping.is_set(), tokens=tokens)
+            self.emit_last("done", stopped=self.stopping.is_set(), tokens=tokens)
 
     def recognise(self, path, language):
         # In a conversation of its own, so that the recording and the instruction do
         # not take space in the chat.
         pieces = []
-        with self.engine.create_conversation(max_output_tokens=400) as conversation:
+        likeliest_words = self.lib.SamplerConfig(top_k=1, top_p=1.0, temperature=1.0)
+        with self.engine.create_conversation(
+                max_output_tokens=400, sampler_config=likeliest_words) as conversation:
             worked = self.stream(conversation, self.speech(path, language), pieces.append)
         if worked:
-            self.emit("transcript", stopped=self.stopping.is_set(), text="".join(pieces).strip())
+            self.emit_last("transcript", stopped=self.stopping.is_set(), text="".join(pieces).strip())
 
     def stop(self):
-        if self.busy():
+        if self.working:
             self.stopping.set()
             with self.current_lock:
                 if self.current is not None:

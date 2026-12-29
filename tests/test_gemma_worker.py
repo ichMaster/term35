@@ -45,6 +45,7 @@ class Conversation:
 LIBRARY = types.SimpleNamespace(
     set_min_log_severity=lambda _level: None, LogSeverity=types.SimpleNamespace(ERROR=0),
     Backend=types.SimpleNamespace(CPU=lambda **_: None), ThinkingConfig=lambda **_: None,
+    SamplerConfig=lambda **_: None,
     Engine=lambda *_, **__: types.SimpleNamespace(create_conversation=Conversation))
 
 
@@ -69,6 +70,24 @@ class WorkerTest(unittest.TestCase):
         # system, "long", its partial answer, and the new question
         self.assertEqual(self.ask("next"), [{"event": "text", "text": "4 messages"},
                                             {"event": "done", "stopped": False, "tokens": 7}])
+
+    def test_a_command_right_after_the_last_event_is_accepted(self):
+        reported = threading.Event()
+
+        class SlowPipe(io.StringIO):
+            def write(self, line):
+                super().write(line)
+                if '"transcript"' in line:
+                    reported.set()
+                    threading.Event().wait(0.2)     # the thread of the answer still runs
+
+        self.worker.out = SlowPipe()
+        self.worker.transcribe("/r.wav", "Ukrainian")
+        reported.wait(5)
+        self.worker.transcribe("/r.wav", "Ukrainian")
+        self.worker.answer.join(5)
+        self.assertNotIn("error", self.worker.out.getvalue())
+        self.assertEqual(self.worker.out.getvalue().count("transcript"), 2)
 
     def test_a_new_conversation_forgets_the_history(self):
         self.ask("long", stop=True)

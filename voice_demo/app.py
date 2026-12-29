@@ -10,7 +10,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 from pocket_shell import backend
 
-from .audio import LIMIT_SECONDS, Recorder, Speaker, has_microphone, split_sentences
+from .audio import LIMIT_SECONDS, Recorder, Speaker, has_microphone, split_sentences, write_wav
 
 APP_ID = "io.github.ichmaster.VoiceDemo"
 LANGUAGE = "Ukrainian"
@@ -46,7 +46,10 @@ class Window(Gtk.ApplicationWindow):
         self.generating = False
         self.stopped = False
         self.folder = tempfile.TemporaryDirectory(prefix="voice-demo-", dir=GLib.get_user_runtime_dir())
-        self.recording = Path(self.folder.name) / "recording.wav"
+        self.pieces = []            # recordings that wait for the model, oldest first
+        self.texts = []             # what was recognised in this dictation
+        self.transcribing = False
+        self.tokens, self.limit = 0, 0      # context used, context size
         self.first_sound = False
         self.speaker = Speaker(Path(self.folder.name), saved_voice(),
                                lambda kind, text: GLib.idle_add(self.on_speaker, kind, text))
@@ -62,6 +65,7 @@ class Window(Gtk.ApplicationWindow):
                                  wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=6, right_margin=6)
         self.text = self.view.get_buffer()
         self.text.create_tag("user", weight=Pango.Weight.BOLD, foreground="#7fb2e5", pixels_above_lines=6)
+        self.text.create_tag("more", weight=Pango.Weight.BOLD, foreground="#7fb2e5")
         self.text.create_tag("answer", pixels_above_lines=2)
         self.text.create_tag("note", foreground="#909090", style=Pango.Style.ITALIC)
         self.text.create_tag("error", foreground="#ff8080")
@@ -103,7 +107,7 @@ class Window(Gtk.ApplicationWindow):
 
     def add(self, text, tag):
         end = self.text.get_end_iter()
-        if tag != "answer" and not end.starts_line():
+        if tag not in ("answer", "more") and not end.starts_line():
             self.text.insert(end, "\n")
         self.text.insert_with_tags_by_name(self.text.get_end_iter(), text, tag)
 
@@ -117,6 +121,9 @@ class Window(Gtk.ApplicationWindow):
         self.button.set_css_classes(["talk", "recording"] if self.state == "listening" else ["talk"])
 
     def get_ready(self):
+        if self.recorder:
+            self.end_recording()
+        self.drop_pieces()
         self.speaker.rest()
         self.state = "ready"
         self.show_state()
@@ -200,19 +207,23 @@ class Window(Gtk.ApplicationWindow):
             return
         self.state = "listening"
         self.show_state("starting the microphone")
-        self.prompted = False
+        self.prompted = self.stopped = False
+        self.texts = []
         GLib.timeout_add_seconds(NO_SOUND_SECONDS, self.check_sound, self.recorder)
 
     def on_block(self):
         recorder = self.recorder
         if recorder is None:
             return
-        self.meter.set_value(min(1, (recorder.level / 32768) ** 0.5))
+        self.meter.set_value(min(1, (recorder.levels[-1] / 32768) ** 0.5))
         # Headphones need a moment to switch the microphone on; until then the
         # recording has only zeros.
         if not self.prompted and (recorder.peak or recorder.seconds() > 2):
             self.prompted = True
-            self.show_state("speak now")
+        if self.prompted and len(recorder.levels) % 10 == 0 or recorder.levels[-1] == recorder.peak > 0:
+            self.show_state("speak, {}:{:02}".format(*divmod(int(recorder.seconds()), 60)))
+        if piece := recorder.next_piece():
+            self.add_piece(piece)
         if recorder.seconds() >= LIMIT_SECONDS:
             self.recognise()
 
@@ -223,14 +234,14 @@ class Window(Gtk.ApplicationWindow):
             self.get_ready()
         return GLib.SOURCE_REMOVE
 
-    def end_recording(self, path=None):
+    def end_recording(self):
         recorder, self.recorder = self.recorder, None
-        recorder.finish(path)
+        recorder.finish()
         self.meter.set_value(0)
         return recorder
 
     def recognise(self):
-        recorder = self.end_recording(self.recording)
+        recorder = self.end_recording()
         if not recorder.peak:
             self.add("The recording is silent.\n", "error")
             self.get_ready()
@@ -239,10 +250,28 @@ class Window(Gtk.ApplicationWindow):
         self.state = "recognising"
         self.show_state()
         self.clock = time.monotonic()
-        self.model.transcribe(self.recording, LANGUAGE)
+        while piece := recorder.next_piece(final=True):
+            self.add_piece(piece)
+        if not self.pieces:
+            self.answer()
+
+    def add_piece(self, data):
+        self.pieces.append(Path(self.folder.name) / f"piece-{time.monotonic_ns()}.wav")
+        write_wav(self.pieces[-1], data)
+        self.transcribe_next()
+
+    def transcribe_next(self):
+        if self.pieces and not self.transcribing:
+            self.transcribing = True
+            self.model.transcribe(self.pieces[0], LANGUAGE)
+
+    def drop_pieces(self):
+        while self.pieces:
+            self.pieces.pop().unlink(missing_ok=True)
 
     def on_model(self, kind, data):
         if kind == "ready":
+            self.limit = data["limit"]
             self.get_ready()
         elif kind == "transcript":
             self.on_transcript(data["text"], data["stopped"])
@@ -253,30 +282,51 @@ class Window(Gtk.ApplicationWindow):
                 self.speaker.say(sentence)
         elif kind == "done":
             self.generating = False
+            self.tokens = data["tokens"]
             if not self.stopped:
                 self.speaker.say(self.unsaid)
             self.unsaid = ""
             self.finish_answer()
         elif kind == "error":
-            self.generating = False
+            self.generating = self.transcribing = False
             self.add(data["message"] + "\n", "error")
             self.speaker.stop()
             self.get_ready()
         elif kind == "closed":
             self.add(data["message"] + "\n", "error")
+            self.get_ready()
             self.state = "closed"
             self.show_state()
         return GLib.SOURCE_REMOVE
 
     def on_transcript(self, text, stopped):
-        self.recording.unlink(missing_ok=True)
-        if stopped or not text:
-            self.add("stopped\n" if stopped else "No words recognised.\n", "note")
+        self.transcribing = False
+        if self.pieces:
+            self.pieces.pop(0).unlink(missing_ok=True)
+        if stopped or self.stopped:
+            self.add("stopped\n", "note")
+            self.get_ready()
+            return
+        if text:
+            self.add(" " + text if self.texts else text, "more" if self.texts else "user")
+            self.texts.append(text)
+        if self.pieces:
+            self.transcribe_next()
+        elif self.state == "recognising":
+            self.answer()
+
+    def answer(self):
+        text = " ".join(self.texts)
+        if not text:
+            self.add("No words recognised.\n", "note")
             self.get_ready()
             return
         now = time.monotonic()
-        self.add(text + "\n", "user")
-        self.add(f"{self.spoken:.0f} s of speech became text in {now - self.clock:.1f} s\n", "note")
+        self.add(f"{self.spoken:.0f} s of speech, text ready {now - self.clock:.1f} s after Done\n", "note")
+        # About two letters for a token is a careful estimate for Ukrainian.
+        if self.tokens and self.tokens + len(text) // 2 + 500 > self.limit:
+            self.add("The model starts a new conversation: the old one is full.\n", "note")
+            self.model.new_conversation()
         self.clock = now
         self.first_sound = True
         self.stopped = False

@@ -12,8 +12,12 @@ import time
 import wave
 
 RATE = 16000                # what the model expects: 16 kHz, one channel
-LIMIT_SECONDS = 29          # the model accepts up to 30 s
+LIMIT_SECONDS = 300         # of one dictation; its text must fit into the context of the model
 BLOCK = RATE * 2 // 10      # bytes in 0.1 s
+# The model accepts up to 30 s at a time, so a dictation is cut into pieces. In blocks:
+PIECE_MIN, PIECE_MAX = 100, 200
+PAUSE = 3
+SILENT = 150                # a piece without a louder sample than this has no speech
 WAKE_SECONDS = 1.5          # silence played before the first word
 
 
@@ -27,14 +31,34 @@ def has_microphone():
     return 'media.class = "Audio/Source' in found.stdout
 
 
+def find_cut(levels):
+    """Where to end a piece, given the loudness of its blocks: in the first pause after
+    10 s, or at the quietest moment if 20 s pass without one. 0 means: not yet."""
+    levels = levels[:PIECE_MAX]
+    for end in range(PIECE_MIN, len(levels) + 1):
+        if max(levels[end - PAUSE:end]) < 0.08 * max(levels[:end]):
+            return end - 1
+    if len(levels) < PIECE_MAX:
+        return 0
+    return 1 + min(range(PIECE_MIN, PIECE_MAX - 2), key=lambda start: sum(levels[start:start + 3]))
+
+
+def write_wav(path, data):
+    with wave.open(str(path), "wb") as file:
+        file.setparams((1, 2, RATE, 0, "NONE", None))
+        file.writeframes(data)
+
+
 class Recorder:
     """Records from the default microphone. Calls on_block() ten times a second;
-    `level` is the loudest sample of that block, `peak` of the whole recording."""
+    `levels` has the loudest sample of each block, `peak` of the whole recording."""
 
     def __init__(self, on_block):
         self.on_block = on_block
         self.data = bytearray()
-        self.level = self.peak = 0
+        self.levels = []
+        self.peak = 0
+        self.taken = 0              # blocks that next_piece() has returned
         # The role makes WirePlumber switch Bluetooth headphones to the profile
         # that has a microphone.
         self.process = subprocess.Popen(
@@ -46,23 +70,30 @@ class Recorder:
     def _read(self):
         while len(block := self.process.stdout.read(BLOCK)) == BLOCK:
             self.data += block
-            self.level = max(map(abs, array.array("h", block)))
-            self.peak = max(self.peak, self.level)
+            self.levels.append(max(map(abs, array.array("h", block))))
+            self.peak = max(self.peak, self.levels[-1])
             self.on_block()
 
     def seconds(self):
-        return len(self.data) / 2 / RATE
+        return len(self.levels) / 10
 
-    def finish(self, path=None):
-        """Stop, and write the recording to `path` if one is given."""
+    def next_piece(self, final=False):
+        """Sound that is ready for the model, or None. `final` also returns the rest;
+        call it again until it returns None. Pieces without speech are left out."""
+        while True:
+            waiting = self.levels[self.taken:]
+            size = find_cut(waiting) or (len(waiting) if final else 0)
+            if not size:
+                return None
+            start, self.taken = self.taken, self.taken + size
+            if max(waiting[:size]) > max(SILENT, 0.05 * self.peak):
+                return bytes(self.data[start * BLOCK:self.taken * BLOCK])
+
+    def finish(self):
         self.process.terminate()
         self.process.wait()
         self.thread.join()
         self.process.stdout.close()
-        if path:
-            with wave.open(str(path), "wb") as file:
-                file.setparams((1, 2, RATE, 0, "NONE", None))
-                file.writeframes(self.data[:LIMIT_SECONDS * RATE * 2])
 
 
 def split_sentences(text):

@@ -10,7 +10,8 @@ from pathlib import Path
 from unittest import mock
 
 from voice_demo import audio
-from voice_demo.audio import Recorder, Speaker, has_microphone, speakable, split_sentences
+from voice_demo.audio import (Recorder, Speaker, find_cut, has_microphone, speakable, split_sentences,
+                              write_wav)
 
 PROGRAMS = {
     "pw-record": "import sys,time\nwhile 1: sys.stdout.buffer.write(b'\\x00\\x10'*1600); sys.stdout.flush(); time.sleep(.01)",
@@ -31,6 +32,42 @@ class SentenceTest(unittest.TestCase):
 
     def test_markdown_signs_are_not_read(self):
         self.assertEqual(speakable("**Так**, `це` _він_"), "Так, це він")
+
+
+class PieceTest(unittest.TestCase):
+    def test_a_piece_ends_in_a_pause(self):
+        self.assertEqual(find_cut([900] * 99), 0)
+        self.assertEqual(find_cut([900] * 50 + [0] * 9 + [900] * 60), 0)           # too early
+        self.assertEqual(find_cut([900] * 120 + [20] * 6 + [900] * 20), 122)
+
+    def test_without_a_pause_it_ends_at_the_quietest_moment(self):
+        self.assertEqual(find_cut([900] * 150 + [400] * 3 + [900] * 20), 0)
+        self.assertEqual(find_cut([900] * 150 + [400] * 3 + [900] * 47), 151)
+
+    def recorder(self, levels):
+        recorder = Recorder.__new__(Recorder)
+        recorder.levels, recorder.peak, recorder.taken = levels, max(levels), 0
+        recorder.data = b"".join(bytes([n % 256]) * audio.BLOCK for n in range(len(levels)))
+        return recorder
+
+    def test_pieces_cover_the_whole_dictation(self):
+        recorder = self.recorder(([900] * 90 + [10] * 6) * 8 + [900] * 9)
+        pieces = []
+        while piece := recorder.next_piece():
+            pieces.append(piece)
+        self.assertLess(len(recorder.levels) - recorder.taken, audio.PIECE_MAX)
+        while piece := recorder.next_piece(final=True):
+            pieces.append(piece)
+        self.assertEqual(b"".join(pieces), recorder.data)
+        self.assertLessEqual(max(map(len, pieces)), audio.PIECE_MAX * audio.BLOCK)
+
+    def test_a_long_silence_is_left_out(self):
+        recorder = self.recorder([900] * 160 + [10] * 300 + [900] * 40)
+        sizes = []
+        while piece := recorder.next_piece(final=True):
+            sizes.append(len(piece) // audio.BLOCK)
+        self.assertLess(sum(sizes), 400)
+        self.assertGreaterEqual(sum(sizes), 200)
 
 
 class AudioTest(unittest.TestCase):
@@ -65,8 +102,9 @@ class AudioTest(unittest.TestCase):
         recorder = Recorder(lambda: blocks.put(1))
         for _ in range(3):
             blocks.get(timeout=5)
-        recorder.finish(self.folder / "r.wav")
-        self.assertEqual((recorder.level, recorder.peak), (4096, 4096))
+        recorder.finish()
+        self.assertEqual((recorder.levels[0], recorder.peak), (4096, 4096))
+        write_wav(self.folder / "r.wav", recorder.next_piece(final=True))
         with wave.open(str(self.folder / "r.wav")) as file:
             self.assertEqual((file.getnchannels(), file.getsampwidth(), file.getframerate()), (1, 2, 16000))
             self.assertGreaterEqual(file.getnframes(), 4800)
