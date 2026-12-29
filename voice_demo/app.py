@@ -14,7 +14,9 @@ from .audio import LIMIT_SECONDS, Recorder, Speaker, has_microphone, split_sente
 
 APP_ID = "io.github.ichmaster.VoiceDemo"
 LANGUAGE = "Ukrainian"
-VOICE = "natalia"               # also installed: marianna, anatol, volodymyr
+VOICES = {"natalia": "Привіт! Я Наталія.", "marianna": "Привіт! Я Маріанна.",
+          "anatol": "Привіт! Я Анатоль.", "volodymyr": "Привіт! Я Володимир."}
+VOICE_FILE = Path(GLib.get_user_config_dir()) / "voice-demo" / "voice"     # the chosen one
 SYSTEM = ("Ти голосовий помічник. Твою відповідь прочитають уголос. Відповідай українською, "
           "одним-трьома короткими реченнями, без списків, без форматування і без емодзі.")
 NO_SOUND_SECONDS = 8
@@ -24,6 +26,14 @@ textview, textview text { background: #1c1c1c; color: #d0d0d0; font-size: 15px; 
 .recording { background: #8a2d2d; color: #ffffff; }
 levelbar block { min-height: 8px; border-radius: 0; }
 """
+
+
+def saved_voice():
+    try:
+        name = VOICE_FILE.read_text().strip()
+    except OSError:
+        name = ""
+    return name if name in VOICES else next(iter(VOICES))
 
 
 class Window(Gtk.ApplicationWindow):
@@ -37,7 +47,8 @@ class Window(Gtk.ApplicationWindow):
         self.stopped = False
         self.folder = tempfile.TemporaryDirectory(prefix="voice-demo-", dir=GLib.get_user_runtime_dir())
         self.recording = Path(self.folder.name) / "recording.wav"
-        self.speaker = Speaker(Path(self.folder.name), VOICE,
+        self.first_sound = False
+        self.speaker = Speaker(Path(self.folder.name), saved_voice(),
                                lambda kind, text: GLib.idle_add(self.on_speaker, kind, text))
 
         self.status = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
@@ -58,10 +69,16 @@ class Window(Gtk.ApplicationWindow):
         adjustment = scroll.get_vadjustment()
         adjustment.connect("changed", lambda a: a.set_value(a.get_upper() - a.get_page_size()))
         self.meter = Gtk.LevelBar(max_value=1)
-        self.button = Gtk.Button(focusable=False, css_classes=["talk"])
+        self.button = Gtk.Button(focusable=False, hexpand=True, css_classes=["talk"])
         self.button.connect("clicked", lambda _button: self.press())
+        self.voice_button = Gtk.Button(focusable=False)
+        self.voice_button.connect("clicked", lambda _button: self.next_voice())
+        self.show_voice()
+        bottom = Gtk.Box()
+        bottom.append(self.button)
+        bottom.append(self.voice_button)
         talk = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        for part in (scroll, self.meter, self.button):
+        for part in (scroll, self.meter, bottom):
             talk.append(part)
 
         self.pages = Gtk.Stack(vexpand=True)
@@ -80,6 +97,7 @@ class Window(Gtk.ApplicationWindow):
         self.show_state("loading the model, up to a minute after power-on")
         self.model = backend.gemma("--audio", "--system", SYSTEM)
         self.model.start(lambda kind, data: GLib.idle_add(self.on_model, kind, data))
+        self.on_devices()       # headphones may be connected already
 
     # Text and state
 
@@ -99,8 +117,29 @@ class Window(Gtk.ApplicationWindow):
         self.button.set_css_classes(["talk", "recording"] if self.state == "listening" else ["talk"])
 
     def get_ready(self):
+        self.speaker.rest()
         self.state = "ready"
         self.show_state()
+
+    # Voice
+
+    def show_voice(self):
+        self.voice_button.set_label(f"Voice (V)\n{self.speaker.voice.capitalize()}")
+        self.voice_button.get_child().set_justify(Gtk.Justification.CENTER)
+
+    def next_voice(self):
+        """Take the next voice, remember it, and let it introduce itself."""
+        names = list(VOICES)
+        self.speaker.voice = names[(names.index(self.speaker.voice) + 1) % len(names)]
+        self.show_voice()
+        try:
+            VOICE_FILE.parent.mkdir(parents=True, exist_ok=True)
+            VOICE_FILE.write_text(self.speaker.voice)
+        except OSError as error:
+            self.add(f"The voice is not saved: {error.strerror}\n", "error")
+        if self.state == "ready":
+            self.speaker.stop()
+            self.speaker.say(VOICES[self.speaker.voice])
 
     # Headphones
 
@@ -152,6 +191,8 @@ class Window(Gtk.ApplicationWindow):
         if not has_microphone():
             self.add("No microphone. Press Headphones and connect them.\n", "error")
             return
+        self.speaker.stop()         # a voice may be introducing itself
+        self.speaker.rest()
         try:
             self.recorder = Recorder(lambda: GLib.idle_add(self.on_block))
         except OSError as error:
@@ -243,6 +284,7 @@ class Window(Gtk.ApplicationWindow):
         self.unsaid = ""
         self.state = "answering"
         self.show_state()
+        self.speaker.wake()
         self.model.send(text)
 
     def on_speaker(self, kind, text):
@@ -251,6 +293,8 @@ class Window(Gtk.ApplicationWindow):
         elif kind == "speaking" and self.first_sound:
             self.first_sound = False
             self.show_state(f"voice started after {time.monotonic() - self.clock:.1f} s")
+        elif kind == "silent" and self.state == "ready" and not self.speaker.waiting:
+            self.speaker.rest()
         elif kind == "silent":
             self.finish_answer()
         return GLib.SOURCE_REMOVE
@@ -274,12 +318,16 @@ class Window(Gtk.ApplicationWindow):
         if keyval in (Gdk.KEY_space, Gdk.KEY_Return):
             self.press()
             return True
+        if letter == Gdk.KEY_v:
+            self.next_voice()
+            return True
         return False
 
     def shut_down(self):
         if self.recorder:
             self.end_recording()
         self.speaker.stop()
+        self.speaker.rest()
         self.model.close()
         self.folder.cleanup()
 

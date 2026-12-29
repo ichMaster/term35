@@ -8,11 +8,13 @@ import queue
 import re
 import subprocess
 import threading
+import time
 import wave
 
 RATE = 16000                # what the model expects: 16 kHz, one channel
 LIMIT_SECONDS = 29          # the model accepts up to 30 s
 BLOCK = RATE * 2 // 10      # bytes in 0.1 s
+WAKE_SECONDS = 1.5          # silence played before the first word
 
 
 def has_microphone():
@@ -77,6 +79,9 @@ def speakable(text):
 class Speaker:
     """Reads sentences aloud one after another.
 
+    Bluetooth headphones lose the first moment of sound after a pause. Therefore
+    silence is played from wake() to rest(), and speech is mixed into it.
+
     on_event("speaking", sentence)  before each sentence
     on_event("silent", "")          nothing is left to say
     on_event("problem", message)
@@ -91,11 +96,34 @@ class Speaker:
         self.turn = 0               # raised by stop(); older sentences are skipped
         self.waiting = 0            # sentences not finished yet
         self.process = None
+        self.silence = None         # the process that plays silence
+        self.awake_at = 0
+        self.silence_file = str(folder / "silence.wav")
+        with wave.open(self.silence_file, "wb") as file:
+            file.setparams((1, 2, 8000, 0, "NONE", None))
+            file.writeframes(bytes(8000 * 2 * 180))
         threading.Thread(target=self._work, daemon=True).start()
+
+    def wake(self):
+        """Call early, when speech is expected soon."""
+        if self.silence is None:
+            try:
+                self.silence = subprocess.Popen(["pw-play", self.silence_file], stdin=subprocess.DEVNULL,
+                                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                return              # speech will report the missing program
+            self.awake_at = time.monotonic()
+
+    def rest(self):
+        if self.silence is not None:
+            self.silence.kill()
+            self.silence.wait()
+            self.silence = None
 
     def say(self, text):
         text = speakable(text)
         if any(sign.isalnum() for sign in text):
+            self.wake()
             with self.lock:
                 self.waiting += 1
                 self.queue.put((self.turn, text))
@@ -119,6 +147,8 @@ class Speaker:
                 self.on_event("silent", "")
 
     def _begin(self, turn, text):
+        while turn == self.turn and time.monotonic() < self.awake_at + WAKE_SECONDS:
+            time.sleep(0.02)
         if turn == self.turn:
             self.on_event("speaking", text)
             return True

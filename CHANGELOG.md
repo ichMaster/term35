@@ -874,7 +874,7 @@ Not taken, by decision of the device owner:
   100 MB, so the page sets `GSK_RENDERER=cairo`.
 - **Verified:** pairing, connecting, refusal, forgetting and the code for a keyboard
   against a stand-in for BlueZ (`tests/test_bluetooth.py`); search with the real
-  adapter. **Not tried yet:** pairing a real device, and the microphone of AirPods.
+  adapter; AirPods Pro 3 paired by the owner, sound and microphone work.
 - **Reverse:** `rm -r ~/pocket-shell/bluetooth_page
   ~/.local/share/applications/bluetooth.desktop`.
 
@@ -904,14 +904,21 @@ Not taken, by decision of the device owner:
   8 s of speech became text in 6.0 s, the voice started 3.4 s after that. The window
   takes 39 MB, the model process up to 1.5 GB of resident memory. One recording is
   limited to 29 s.
+- **Voices:** the Voice button (`V`) goes through `natalia`, `marianna`, `anatol` and
+  `volodymyr`; each one introduces itself. The choice is kept in
+  `~/.config/voice-demo/voice`.
+- **Tried by the owner with AirPods Pro 3 and a human voice: works.** The first letters
+  of the answer were missing. The system starts to send sound within 0.15 s, so the
+  rest is lost in the radio link or the headphones. The demo now plays silence from the
+  moment the answer is requested, at least 1.5 s before the first word.
 - **Two problems found and fixed on the way:**
   1. Without a microphone the system records what the loudspeaker plays. The demo now
      checks that the default source is a microphone.
   2. In LiteRT-LM 0.21 a conversation that was stopped once gives only empty answers.
      `gemma_worker.py` now continues in a new conversation with the same history. This
      concerned Pocket Shell as well.
-- **Not tried yet:** AirPods, a human voice, and sound from the loudspeaker.
-- **Reverse:** `rm -r ~/pocket-shell/voice_demo
+- **Not tried yet:** sound from the loudspeaker.
+- **Reverse:** `rm -r ~/pocket-shell/voice_demo ~/.config/voice-demo
   ~/.local/share/applications/voice-demo.desktop`.
 
 ## Current device state
@@ -926,7 +933,7 @@ Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
 | Stock desktop | intact — lightdm installed and enabled, not started; autologin `ich` |
 | Waybar | bottom bar, started by Sway through `~/.config/waybar/start.sh`. `graphical-session.target` is inactive under Sway, so `waybar.service` does not start a second bar |
 | Launcher | `wofi`, two-column grid; opens when the session starts; `$mod+d` or the `apps` button in the bar opens and closes it |
-| Bluetooth | own page in the menu; no device paired yet |
+| Bluetooth | own page in the menu; AirPods Pro 3 paired |
 | Voice | "Voice Demo" in the menu: Gemma recognises speech and answers, RHVoice reads aloud; needs a microphone |
 | Battery | no level available to the system; closed at G9 |
 | Keyboard | English (US) and Ukrainian, switched with Alt+Shift; on-screen keyboard behind the `kbd` button |

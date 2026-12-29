@@ -41,6 +41,7 @@ Windows never split the screen — every application is a full-width tab.
 | Keys | Action |
 |---|---|
 | `Space` or `Enter`, or tap the large button | talk, done, stop the answer |
+| `V`, or tap `Voice` | next voice; it introduces itself and is remembered |
 | `H` | open or close the headphones page (keys as in the Bluetooth page) |
 
 ## Fn layer (handled by the RP2040, not by Sway)

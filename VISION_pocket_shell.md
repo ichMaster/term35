@@ -84,7 +84,7 @@ again later on the device without touching the screen, with the window under 150
 
 ## Voice demo
 
-**Status: works with a test recording; AirPods and a human voice not tried yet.**
+**Status: works, tried with AirPods Pro 3 and a human voice.**
 
 A separate small program, `voice_demo/`, that shows voice input and output with local
 models only: Gemma turns speech into text and answers, RHVoice reads the answer aloud.

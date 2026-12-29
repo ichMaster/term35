@@ -21,8 +21,8 @@ planned as a second model after that.
 | Local language model (Gemma 4 E2B) in the menu | works |
 | Full-screen launcher, opened by key or by touch | works |
 | Return to the stock desktop | works, tested in both directions |
-| Bluetooth page in the menu | works; AirPods not tried yet |
-| Voice Demo: speak to the local model and hear the answer | works with a test recording; AirPods not tried yet |
+| Bluetooth page in the menu | works, tried with AirPods Pro 3 |
+| Voice Demo: speak to the local model and hear the answer | works, tried with AirPods Pro 3 |
 | Battery level | not available, see [Battery](#battery) |
 | Pocket Shell, a chat window for the local model | prototype, in progress |
 
@@ -115,7 +115,7 @@ cp -r pocket_shell voice_demo ~/pocket-shell/
 
 Then copy `device/.local/share/applications/voice-demo.desktop` to
 `~/.local/share/applications/` and correct the path in its `Exec` line. The language
-and the voice are set at the top of `voice_demo/app.py`.
+is set at the top of `voice_demo/app.py`, the voice with a button in the window.
 
 ## Return to the stock desktop
 
