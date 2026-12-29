@@ -343,8 +343,8 @@ appear without images, the missing piece is an icon theme
 ### G7 — Revert (tested, not merely documented)
 
 **Status:** done (2026-12-29). Both directions were run on the device and SSH
-survived both reboots. The stock desktop stops at its login screen, because its
-autologin is off. The claim below that the `~/.profile` block becomes inert was
+survived both reboots. Autologin of the stock desktop was off and is on again
+since then. The claim below that the `~/.profile` block becomes inert was
 wrong and is now fixed by an extra condition. See `CHANGELOG.md`.
 
 #### Implementation
@@ -426,8 +426,8 @@ anything that can appear must have a visible way to disappear.
 
 ### G9 — Battery (deferred to last)
 
-**Status:** open. G1 found no battery telemetry; the closing statement in
-`README.md` is not written.
+**Status:** closed with the negative result (2026-12-29), option 1 below, by
+decision of the device owner. The statement is in `README.md` and `CHANGELOG.md`.
 
 Deliberately last, because nothing else depends on it and it may prove
 impossible. G1 established there is **no host-visible battery telemetry**:

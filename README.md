@@ -19,7 +19,7 @@ for Claude Code on this device. No code for it exists yet.
 | Local language model (Gemma 4 E2B) in the menu | works |
 | Full-screen launcher, opened by key or by touch | works |
 | Return to the stock desktop | works, tested in both directions |
-| Battery level | not available: the hardware does not report it to the system |
+| Battery level | not available, see [Battery](#battery) |
 | Pocket Claude Shell | planned |
 
 Details per step are in [CHANGELOG.md](CHANGELOG.md).
@@ -88,6 +88,21 @@ sudo systemctl set-default graphical.target && sudo reboot
 
 The desktop asks for your password if its autologin is off. Back to Sway: the same
 command with `multi-user.target`.
+
+## Battery
+
+The bar shows no battery level, because the device does not report one to the
+system: there is no power supply entry in Linux, no fuel gauge on the I2C bus, and
+the keyboard controller's firmware does not measure the battery. Only the LEDs on
+the device show the charge.
+
+Two other ways were considered and not taken:
+
+1. **Low-voltage warning** from `vcgencmd get_throttled`. It reports a drop of the
+   supply voltage, not the charge, and could be mistaken for a battery level.
+2. **Own firmware for the keyboard controller** (RP2040), if the battery is wired to
+   one of its analog inputs, which is not known. A failed flash leaves the device
+   without a keyboard.
 
 ## License
 

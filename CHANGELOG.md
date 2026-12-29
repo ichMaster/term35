@@ -8,7 +8,7 @@ Format: what changed, why, how to undo it.
 ## Progress
 
 Gates are defined in `CLAUDE_CODE_BRIEF_pocketterm35_sway.md`. Status checked
-against the device on 2026-12-26; G5, G6 and G7 on 2026-12-29.
+against the device on 2026-12-26; G5, G6, G7 and G9 on 2026-12-29.
 
 | Gate | Status | What is done / what is left |
 |---|---|---|
@@ -19,9 +19,9 @@ against the device on 2026-12-26; G5, G6 and G7 on 2026-12-29.
 | G4 Sway configuration | **done** | every gate check passed |
 | G5 Waybar | **done** | workspaces, clock, keyboard layout, Wi-Fi |
 | G6 Launcher | **done** | two-column grid, opened by `$mod+d` or the `apps` button in the bar |
-| G7 Revert | **done** | both directions run on the device; the stock desktop asks for a password |
+| G7 Revert | **done** | both directions run on the device |
 | G8 Documentation | partial | done: `CHANGELOG.md`, `KEYBINDINGS.md`. `README.md` (first version). Left: run the install steps on a fresh card, final review |
-| G9 Battery | open | G1 found no battery telemetry; the closing statement in `README.md` is not written |
+| G9 Battery | **closed** | not possible: the device reports no battery level to the system |
 
 Pocket Claude Shell (`VISION_pocket_claude_shell.md`): phases 1-5 not started.
 
@@ -763,8 +763,8 @@ The cycle was run on the device on 2026-12-29:
 | Sway and the bar | both running, lightdm inactive |
 
 To take the screenshot, `autologin-user=ich` was set in `/etc/lightdm/lightdm.conf`
-for a moment and the file was then put back unchanged. Autologin of the stock
-desktop is therefore still off.
+for a moment and the file was then put back unchanged. Autologin was turned on for
+good later the same day, see below.
 
 **Defect found: Sway also tried to start next to the stock desktop.** tty1 logs in
 automatically with either boot target, so the block in `~/.profile` ran there too.
@@ -777,6 +777,34 @@ Sway failed after 10 s because lightdm held the screen.
 - **Reverse:** `cp ~/.profile.bak-g7 ~/.profile`.
 - **Backup:** `~/.profile.bak-g7`.
 
+### Autologin of the stock desktop turned on again
+
+- **Change:** `/etc/lightdm/lightdm.conf` line 120, from `#autologin-user=` to
+  `autologin-user=ich`. The file is now identical to the G0 backup.
+- **Why:** decision of the device owner, so that the stock desktop opens without a
+  password after a revert.
+- **Effect in Sway mode:** none, lightdm does not run there.
+- **Verified:** the same line opened the desktop during the G7 test. Not repeated
+  with another reboot.
+- **Reverse:** `sudo cp ~/sway-migration-backup/etc/lightdm.conf.autologin-off
+  /etc/lightdm/lightdm.conf`.
+- **Backup:** `~/sway-migration-backup/etc/lightdm.conf.autologin-off`.
+
+### G9 — Battery (closed, no battery level available)
+
+Checked again on 2026-12-29: `/sys/class/power_supply/` is empty, UPower lists no
+battery, and `i2c-1` holds only the touchscreen at `0x5d`. Together with the
+firmware findings in `G1_FINDINGS.md` this means the system has no source for a
+battery level, so the bar does not show one. No change was made to the device.
+
+Not taken, by decision of the device owner:
+
+1. **Under-voltage flag** (`vcgencmd get_throttled`) as a warning: it reports a
+   voltage drop, not the charge, and could be mistaken for a battery level.
+2. **Custom RP2040 firmware:** it is not known whether the battery is wired to an
+   analog input of the controller, and a failed flash leaves the device without a
+   keyboard.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
@@ -786,10 +814,10 @@ Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
 | Boots to | console (`multi-user.target`), autologin `ich` on tty1 |
 | Session | Sway, started from `~/.profile` on tty1 only |
 | Rendering | GPU (`V3D 7.1.7.0`) through `WLR_RENDER_DRM_DEVICE` |
-| Stock desktop | intact — lightdm installed and enabled, not started; its autologin is off |
+| Stock desktop | intact — lightdm installed and enabled, not started; autologin `ich` |
 | Waybar | bottom bar, started by Sway through `~/.config/waybar/start.sh`. `graphical-session.target` is inactive under Sway, so `waybar.service` does not start a second bar |
 | Launcher | `wofi`, two-column grid; `$mod+d` or the `apps` button in the bar opens and closes it |
-| Battery | no telemetry available; deferred to G9 |
+| Battery | no level available to the system; closed at G9 |
 | Keyboard | English (US) and Ukrainian, switched with Alt+Shift |
 | Local model | Gemma 4 E2B in `~/llm`, started from the menu as "LLM Chat"; 2.0 GB of disk space left |
 
