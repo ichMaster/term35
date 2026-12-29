@@ -8,7 +8,7 @@ matrix, bottom row). It is Sway's `$mod`.
 | Keys | Action |
 |---|---|
 | `CMD+Enter` | terminal (foot) |
-| `CMD+D` | launcher — **press again to close it** |
+| `CMD+D`, or tap `apps` in the bar | launcher — **press or tap again to close it** |
 | `CMD+←` / `CMD+→` | previous / next tab |
 | `CMD+Tab` | next tab |
 | `CMD+Shift+Tab` | previous tab |

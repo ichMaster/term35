@@ -2,9 +2,14 @@
   "layer": "top",
   "position": "bottom",
   "height": 16,
-  "modules-left":   ["sway/workspaces"],
+  "modules-left":   ["custom/launcher", "sway/workspaces"],
   "modules-center": ["clock"],
   "modules-right":  ["sway/language", "network"],
+  "custom/launcher": {
+    "format": "apps",
+    "on-click": "pkill -x wofi || wofi --show drun",
+    "tooltip": false
+  },
   "sway/workspaces": { "disable-scroll": true, "format": "{name}" },
   "clock":         { "format": "{:%H:%M}", "tooltip": false },
   "sway/language": { "format": "{short}", "tooltip": false },

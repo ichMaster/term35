@@ -1,0 +1,11 @@
+/* PocketTerm35 launcher: full width, cells sized for a finger.
+   Height 368 in the config is 384 minus the 16 px bar: the bar stays visible,
+   so its "apps" button can close the launcher without a keyboard. */
+* { font-family: "DejaVu Sans"; font-size: 12px; border-radius: 0; }
+window { background-color: #1c1c1c; border: none; margin: 0; }
+#input { background-color: #2a2a2a; color: #ffffff; border: none; padding: 4px 8px; }
+#entry { padding: 8px 6px; }
+#entry:selected { background-color: #2d5b8a; outline: none; }
+#img { margin-right: 8px; }
+#text { color: #d0d0d0; }
+#text:selected { color: #ffffff; }

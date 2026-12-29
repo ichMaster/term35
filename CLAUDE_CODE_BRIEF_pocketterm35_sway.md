@@ -256,8 +256,9 @@ window#waybar { background: #1c1c1c; color: #d0d0d0; }
 
 ### G6 — Launcher (Task 6)
 
-**Status:** partial. Done: `$mod+d` opens and closes `wofi`. Left: the
-full-screen grid config and style, and the Waybar button for touch.
+**Status:** done (2026-12-29). All gate checks passed. Different from the plan
+below: two columns instead of three, `single_click=true` for touch, and a height
+that leaves the bar visible. See `CHANGELOG.md`.
 
 A full-screen application grid, opened by key **and** by touch.
 

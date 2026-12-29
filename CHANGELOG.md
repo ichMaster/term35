@@ -8,7 +8,7 @@ Format: what changed, why, how to undo it.
 ## Progress
 
 Gates are defined in `CLAUDE_CODE_BRIEF_pocketterm35_sway.md`. Status checked
-against the device on 2026-12-26; G5 on 2026-12-29.
+against the device on 2026-12-26; G5 and G6 on 2026-12-29.
 
 | Gate | Status | What is done / what is left |
 |---|---|---|
@@ -18,7 +18,7 @@ against the device on 2026-12-26; G5 on 2026-12-29.
 | G3 Boot path | **done** | boots to Sway on tty1; SSH survives a reboot |
 | G4 Sway configuration | **done** | every gate check passed |
 | G5 Waybar | **done** | workspaces, clock, keyboard layout, Wi-Fi; to be seen once after a real power-on |
-| G6 Launcher | partial | done: `$mod+d` toggle. Left: `wofi` config and style (full-screen grid), Waybar button for touch |
+| G6 Launcher | **done** | two-column grid, opened by `$mod+d` or the `apps` button in the bar |
 | G7 Revert | not started | command documented, cycle never executed |
 | G8 Documentation | partial | done: `CHANGELOG.md`, `KEYBINDINGS.md`. `README.md` (first version). Left: run the install steps on a fresh card, final review |
 | G9 Battery | open | G1 found no battery telemetry; the closing statement in `README.md` is not written |
@@ -709,6 +709,46 @@ every new Waybar start hangs too. Wait it out before testing again.
 Memory: 49 MB. Not tested: the "no net" text, because disconnecting Wi-Fi would
 cut SSH, and a real power-on.
 
+### G6 — Launcher grid and bar button (done)
+
+- **Change:** `~/.config/wofi/config` and `~/.config/wofi/style.css` (new); a
+  `custom/launcher` module, shown as `apps`, in `~/.config/waybar/`. The button runs
+  the same toggle command as `$mod+d`.
+- **Different from the plan in the brief:**
+  1. **Two columns, not three.** `wofi` does not wrap long names, so every column is
+     as wide as the longest one, about 245 logical px. With three columns the third
+     was outside the screen and its applications could not be reached.
+  2. **`single_click=true`.** By default an entry needs a double tap.
+  3. **`height=368`, not 100%.** This is 384 minus the 16 px bar. The bar stays
+     visible, so the launcher can be closed without the keyboard.
+- **Reverse:** `rm -r ~/.config/wofi`, then remove `"custom/launcher"` from
+  `~/.config/waybar/config` and run `swaymsg reload`.
+- **Backup:** none needed for the new files.
+
+**Gate:** tested with key and touch events sent through the device's own input
+devices.
+
+| Check | Result |
+|---|---|
+| opens by `$mod+d` and by a tap on the button | passed |
+| second press or tap closes it | passed |
+| never more than one `wofi` process | passed, five quick presses |
+| applications listed with icons | passed, 38 entries, none without an icon |
+| a swipe scrolls and starts nothing | passed |
+| terminal and Chromium fill the screen | passed, 512x343 each |
+| focus returns to the previous window | passed |
+
+### Chromium keyring prompt, a side effect of G5
+
+- **Problem:** Chromium opened with a "Choose password for new keyring" window.
+  Until G5 the keyring prompt had no display address and could not appear, so
+  Chromium went on without it. `start.sh` now passes that address.
+- **Change:** `~/.local/share/applications/chromium.desktop`, a copy of the system
+  file with `--password-store=basic`. Saved passwords are then not protected by a
+  keyring password.
+- **Verified:** Chromium starts from the launcher without the prompt.
+- **Reverse:** `rm ~/.local/share/applications/chromium.desktop`.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
@@ -720,7 +760,7 @@ Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
 | Rendering | GPU (`V3D 7.1.7.0`) through `WLR_RENDER_DRM_DEVICE` |
 | Stock desktop | intact — lightdm installed and enabled, not started; its autologin is off |
 | Waybar | bottom bar, started by Sway through `~/.config/waybar/start.sh`. `graphical-session.target` is inactive under Sway, so `waybar.service` does not start a second bar |
-| Launcher | `wofi` bound to `$mod+d` as a toggle, default look; **no bar button yet** (G6) |
+| Launcher | `wofi`, two-column grid; `$mod+d` or the `apps` button in the bar opens and closes it |
 | Battery | no telemetry available; deferred to G9 |
 | Keyboard | English (US) and Ukrainian, switched with Alt+Shift |
 | Local model | Gemma 4 E2B in `~/llm`, started from the menu as "LLM Chat"; 2.0 GB of disk space left |

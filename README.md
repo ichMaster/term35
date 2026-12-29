@@ -17,7 +17,7 @@ for Claude Code on this device. No code for it exists yet.
 | Waybar with keyboard layout indicator | works |
 | English and Ukrainian layouts, Alt+Shift | works |
 | Local language model (Gemma 4 E2B) in the menu | works |
-| Full-screen launcher with touch button | not done |
+| Full-screen launcher, opened by key or by touch | works |
 | Return to the stock desktop | documented, not tested |
 | Battery level | not available: the hardware does not report it to the system |
 | Pocket Claude Shell | planned |
@@ -49,7 +49,9 @@ fresh SD card yet.
    ```
 
 3. Copy `device/.config/` into `~/.config/`. Files refer to `/home/ich`; change
-   this in `sway/config` if your user name is different.
+   this in `sway/config` if your user name is different. Copy
+   `device/.local/share/applications/chromium.desktop` to the same place in your
+   home directory, or Chromium asks for a keyring password at every start.
 4. Append the block marked `Sway migration` from `device/.profile` to your
    `~/.profile`. Keep its conditions: `~/.profile` also runs on SSH logins, and
    without them every login would try to start Sway.
