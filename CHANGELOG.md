@@ -8,7 +8,7 @@ Format: what changed, why, how to undo it.
 ## Progress
 
 Gates are defined in `CLAUDE_CODE_BRIEF_pocketterm35_sway.md`. Status checked
-against the device on 2026-12-26; G5 and G6 on 2026-12-29.
+against the device on 2026-12-26; G5, G6 and G7 on 2026-12-29.
 
 | Gate | Status | What is done / what is left |
 |---|---|---|
@@ -17,9 +17,9 @@ against the device on 2026-12-26; G5 and G6 on 2026-12-29.
 | G2 Packages | **done** | all from apt; `wofi` replaces `nwg-drawer` |
 | G3 Boot path | **done** | boots to Sway on tty1; SSH survives a reboot |
 | G4 Sway configuration | **done** | every gate check passed |
-| G5 Waybar | **done** | workspaces, clock, keyboard layout, Wi-Fi; to be seen once after a real power-on |
+| G5 Waybar | **done** | workspaces, clock, keyboard layout, Wi-Fi |
 | G6 Launcher | **done** | two-column grid, opened by `$mod+d` or the `apps` button in the bar |
-| G7 Revert | not started | command documented, cycle never executed |
+| G7 Revert | **done** | both directions run on the device; the stock desktop asks for a password |
 | G8 Documentation | partial | done: `CHANGELOG.md`, `KEYBINDINGS.md`. `README.md` (first version). Left: run the install steps on a fresh card, final review |
 | G9 Battery | open | G1 found no battery telemetry; the closing statement in `README.md` is not written |
 
@@ -471,7 +471,7 @@ happened.
   unchanged content, which would fit a `raspi-config` autologin change, but this
   is not confirmed.
 - **Effect:** after a revert to the stock desktop, lightdm should stop at its
-  login screen instead of opening the desktop directly. Check this at G7.
+  login screen instead of opening the desktop directly. Confirmed at G7.
 - **Reverse:**
   `sudo cp ~/sway-migration-backup/etc/lightdm.conf /etc/lightdm/lightdm.conf`
 - **Backup:** `~/sway-migration-backup/etc/lightdm.conf`, taken at G0.
@@ -706,8 +706,9 @@ every new Waybar start hangs too. Wait it out before testing again.
 | no emoji, icon fonts or blank boxes | passed; the config is ASCII only |
 | exactly one process | passed, also after `swaymsg reload`; `waybar.service` stays inactive |
 
-Memory: 49 MB. Not tested: the "no net" text, because disconnecting Wi-Fi would
-cut SSH, and a real power-on.
+Memory: 49 MB. After a real reboot, done at G7, the bar was ready about 8 s after
+Sway started. Not tested: the "no net" text, because disconnecting Wi-Fi would cut
+SSH.
 
 ### G6 — Launcher grid and bar button (done)
 
@@ -749,6 +750,33 @@ devices.
 - **Verified:** Chromium starts from the launcher without the prompt.
 - **Reverse:** `rm ~/.local/share/applications/chromium.desktop`.
 
+### G7 — Revert to the stock desktop and back (done)
+
+The cycle was run on the device on 2026-12-29:
+
+| Step | Result |
+|---|---|
+| `set-default graphical.target`, reboot | SSH back after 32 s |
+| lightdm | active, stopped at the login screen |
+| stock desktop | works, seen in a screenshot: panel, wallpaper, icons |
+| `set-default multi-user.target`, reboot | SSH back after 41 s |
+| Sway and the bar | both running, lightdm inactive |
+
+To take the screenshot, `autologin-user=ich` was set in `/etc/lightdm/lightdm.conf`
+for a moment and the file was then put back unchanged. Autologin of the stock
+desktop is therefore still off.
+
+**Defect found: Sway also tried to start next to the stock desktop.** tty1 logs in
+automatically with either boot target, so the block in `~/.profile` ran there too.
+Sway failed after 10 s because lightdm held the screen.
+
+- **Change:** the block in `~/.profile` now also requires
+  `systemctl get-default` to be `multi-user.target`.
+- **Verified:** with `graphical.target` selected, a new login on tty1 did not start
+  Sway; after the return to `multi-user.target` Sway started as before.
+- **Reverse:** `cp ~/.profile.bak-g7 ~/.profile`.
+- **Backup:** `~/.profile.bak-g7`.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
@@ -778,11 +806,12 @@ also be removed:
 
 ```bash
 rm -rf ~/.config/sway ~/.config/waybar ~/.config/wofi
+rm ~/.local/share/applications/chromium.desktop
 cp ~/sway-migration-backup/.profile ~/.profile
 sudo rm /etc/sudoers.d/020-apt-nopasswd
 sudo apt-get remove sway waybar foot wl-clipboard wofi wev
 sudo apt-get autoremove
 ```
 
-**Not yet executed.** G7 requires this path to actually be run and verified, not
-merely written down.
+The single-step command was run and verified at G7. The removal commands above have
+not been run.

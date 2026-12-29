@@ -33,7 +33,10 @@ fi
 # on tty1 instead of exiting the login shell and causing an agetty respawn
 # loop. Diagnostics land in ~/sway.log.
 # Reverse: delete this block (backup: ~/sway-migration-backup/.profile).
-if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = "1" ] && [ "$(tty)" = "/dev/tty1" ]; then
+# The boot target is checked too: tty1 logs in automatically even when the stock
+# desktop is selected (graphical.target), and Sway must not start next to it.
+if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = "1" ] && [ "$(tty)" = "/dev/tty1" ] &&
+   [ "$(systemctl get-default)" = "multi-user.target" ]; then
     # Pi 5 splits rendering (v3d, card0/renderD128) from display (vc4, card1).
     # Without this wlroots advertises card1 to clients as the dmabuf main
     # device; vc4 cannot render, so every GL client silently falls back to

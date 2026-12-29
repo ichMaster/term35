@@ -342,8 +342,10 @@ appear without images, the missing piece is an icon theme
 
 ### G7 — Revert (tested, not merely documented)
 
-**Status:** not started. The command is documented; the cycle has not been
-run on the device.
+**Status:** done (2026-12-29). Both directions were run on the device and SSH
+survived both reboots. The stock desktop stops at its login screen, because its
+autologin is off. The claim below that the `~/.profile` block becomes inert was
+wrong and is now fixed by an extra condition. See `CHANGELOG.md`.
 
 #### Implementation
 

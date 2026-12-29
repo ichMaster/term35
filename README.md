@@ -18,7 +18,7 @@ for Claude Code on this device. No code for it exists yet.
 | English and Ukrainian layouts, Alt+Shift | works |
 | Local language model (Gemma 4 E2B) in the menu | works |
 | Full-screen launcher, opened by key or by touch | works |
-| Return to the stock desktop | documented, not tested |
+| Return to the stock desktop | works, tested in both directions |
 | Battery level | not available: the hardware does not report it to the system |
 | Pocket Claude Shell | planned |
 
@@ -86,7 +86,8 @@ Then copy `device/llm/chat.sh` to `~/llm/` and
 sudo systemctl set-default graphical.target && sudo reboot
 ```
 
-Back to Sway: the same command with `multi-user.target`.
+The desktop asks for your password if its autologin is off. Back to Sway: the same
+command with `multi-user.target`.
 
 ## License
 
