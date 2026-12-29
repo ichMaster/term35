@@ -851,6 +851,47 @@ Not taken, by decision of the device owner:
 - **Reverse:** `sudo apt-get remove gir1.2-adw-1 gir1.2-gtk-4.0
   gir1.2-graphene-1.0` and `rm -r ~/pocket-shell`.
 
+### Launcher shown when the session starts
+
+- **Why:** after power-on the screen was empty until the launcher was opened by hand.
+- **Change:** `exec $menu` in `~/.config/sway/config`. `exec` runs only when Sway
+  starts, so a reload does not open the launcher again.
+- **Verified** in an invisible second Sway with the same configuration: the launcher
+  opens once above the bar, and a reload does not open a second one. Not yet seen on
+  a real start of the device.
+- **Reverse:** `cp ~/.config/sway/config.bak-menu ~/.config/sway/config`.
+
+### Bluetooth page in the menu
+
+- **Why:** headphones (AirPods) will be the microphone; the system had no page for
+  Bluetooth outside the stock desktop.
+- **Change:** own GTK 4 window, `bluetooth_page/` in this repository, copied to
+  `~/pocket-shell/`, with `~/.local/share/applications/bluetooth.desktop`. It searches
+  for 60 seconds, pairs, connects, disconnects and forgets devices through BlueZ.
+- **Not used:** `blueman`. It would install 13 packages and upgrade NetworkManager,
+  which carries the Wi-Fi connection.
+- **Measured:** window after 0.2 s, 37 MB. With the graphics driver it was 0.4 s and
+  100 MB, so the page sets `GSK_RENDERER=cairo`.
+- **Verified:** pairing, connecting, refusal, forgetting and the code for a keyboard
+  against a stand-in for BlueZ (`tests/test_bluetooth.py`); search with the real
+  adapter. **Not tried yet:** pairing a real device, and the microphone of AirPods.
+- **Reverse:** `rm -r ~/pocket-shell/bluetooth_page
+  ~/.local/share/applications/bluetooth.desktop`.
+
+### Speech: RHVoice installed, recognition with Gemma checked
+
+- **Change:** `sudo apt-get install -y --no-install-recommends rhvoice
+  rhvoice-ukrainian` (also `libao4`, `libao-common`, `libportaudio2`, `libsonic0`,
+  `librhvoice-core10`, `librhvoice-audio2`). No existing package was upgraded.
+- **Speech from text:** four Ukrainian voices (`natalia`, `marianna`, `anatol`,
+  `volodymyr`); 10-13 s of speech are made in 0.6-0.7 s.
+- **Text from speech:** Gemma 4 E2B in LiteRT-LM accepts audio, up to 30 s at a time.
+  Two recordings made with RHVoice, one of them with noise added, came back correct
+  except for one missing word. 11.6 s of speech took 8.9 s, the first recording after
+  the start 17.2 s. This was synthetic speech; a human voice has not been tried.
+- **Reverse:** `sudo apt-get remove rhvoice rhvoice-ukrainian && sudo apt-get
+  autoremove`.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
@@ -862,7 +903,8 @@ Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
 | Rendering | GPU (`V3D 7.1.7.0`) through `WLR_RENDER_DRM_DEVICE` |
 | Stock desktop | intact — lightdm installed and enabled, not started; autologin `ich` |
 | Waybar | bottom bar, started by Sway through `~/.config/waybar/start.sh`. `graphical-session.target` is inactive under Sway, so `waybar.service` does not start a second bar |
-| Launcher | `wofi`, two-column grid; `$mod+d` or the `apps` button in the bar opens and closes it |
+| Launcher | `wofi`, two-column grid; opens when the session starts; `$mod+d` or the `apps` button in the bar opens and closes it |
+| Bluetooth | own page in the menu; no device paired yet |
 | Battery | no level available to the system; closed at G9 |
 | Keyboard | English (US) and Ukrainian, switched with Alt+Shift; on-screen keyboard behind the `kbd` button |
 | Local model | Gemma 4 E2B in `~/llm`, started from the menu as "LLM Chat"; 2.0 GB of disk space left |

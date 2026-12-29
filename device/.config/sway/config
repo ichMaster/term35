@@ -144,6 +144,11 @@ focus_follows_mouse no
 # $mod+f still hides the tab bar when a window needs the full 384 px.
 
 
+### Start of the session -------------------------------------------------------
+# Show the launcher at once instead of an empty screen. `exec` runs only when Sway
+# starts, not on a reload.
+exec $menu
+
 ### Status bar ----------------------------------------------------------------
 # Started by Sway, not by systemd, so that it lives exactly as long as the session.
 # Files: ~/.config/waybar/config and ~/.config/waybar/style.css

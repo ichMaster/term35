@@ -21,6 +21,7 @@ planned as a second model after that.
 | Local language model (Gemma 4 E2B) in the menu | works |
 | Full-screen launcher, opened by key or by touch | works |
 | Return to the stock desktop | works, tested in both directions |
+| Bluetooth page in the menu | works; AirPods not tried yet |
 | Battery level | not available, see [Battery](#battery) |
 | Pocket Shell, a chat window for the local model | prototype, in progress |
 
@@ -36,7 +37,9 @@ Details per step are in [CHANGELOG.md](CHANGELOG.md).
 | [G1_FINDINGS.md](G1_FINDINGS.md) | hardware facts: display, input, battery, audio |
 | [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](CLAUDE_CODE_BRIEF_pocketterm35_sway.md) | plan for the Sway setup, with checks for each step |
 | [VISION_pocket_shell.md](VISION_pocket_shell.md) | plan for Pocket Shell |
-| [pocket_shell/](pocket_shell/), [tests/](tests/) | code of Pocket Shell and its tests |
+| [pocket_shell/](pocket_shell/) | code of Pocket Shell |
+| [bluetooth_page/](bluetooth_page/) | window that finds, pairs and connects Bluetooth devices |
+| [tests/](tests/) | tests |
 
 ## Install
 
@@ -72,6 +75,16 @@ fresh SD card yet.
 
 If SSH refuses to connect after the card was rewritten, the host key has changed.
 Run `ssh-keygen -R <device-ip>` first.
+
+### Bluetooth page (optional)
+
+```bash
+sudo apt install gir1.2-gtk-4.0 python3-gi
+mkdir -p ~/pocket-shell && cp -r bluetooth_page ~/pocket-shell/
+```
+
+Then copy `device/.local/share/applications/bluetooth.desktop` to
+`~/.local/share/applications/` and correct the path in its `Exec` line.
 
 ### Local language model (optional)
 

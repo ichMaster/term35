@@ -27,6 +27,15 @@ matrix, bottom row). It is Sway's `$mod`.
 
 Windows never split the screen — every application is a full-width tab.
 
+## Bluetooth page
+
+| Keys | Action |
+|---|---|
+| `↑` / `↓` | choose a device |
+| `Enter`, or tap | pair, connect or disconnect |
+| `Backspace` twice, or tap `Forget` twice | forget a paired device |
+| `S` | start or stop the search |
+
 ## Fn layer (handled by the RP2040, not by Sway)
 
 | Keys | Action |

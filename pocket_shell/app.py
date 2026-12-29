@@ -1,8 +1,13 @@
 """The chat window (GTK 4, libadwaita)."""
 
+import os
 import subprocess
 
 import gi
+
+# Draw with the processor: on the Pi 5 the window then takes about a third of the
+# memory and appears sooner than with the graphics driver. Must be set before GTK loads.
+os.environ.setdefault("GSK_RENDERER", "cairo")
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
