@@ -27,18 +27,21 @@ Claude is planned as a second model after that.
 | Battery level | not available, see [Battery](#battery) |
 | Pocket Shell, a chat window for the local model, with voice | prototype complete, not yet tried by hand |
 
-Details per step are in [CHANGELOG.md](CHANGELOG.md).
+Details per step are in [CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Files
+
+Plans are in [specifications/](specifications/), descriptions of what exists are in
+[docs/](docs/).
 
 | Path | Contents |
 |---|---|
 | [device/](device/) | configuration files from the device, same layout as the home directory |
-| [CHANGELOG.md](CHANGELOG.md) | every change made to the device and how to undo it |
-| [KEYBINDINGS.md](KEYBINDINGS.md) | keys, including the Fn layer |
-| [G1_FINDINGS.md](G1_FINDINGS.md) | hardware facts: display, input, battery, audio |
-| [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](CLAUDE_CODE_BRIEF_pocketterm35_sway.md) | plan for the Sway setup, with checks for each step |
-| [VISION_pocket_shell.md](VISION_pocket_shell.md) | plan for Pocket Shell |
+| [CHANGELOG.md](docs/CHANGELOG.md) | every change made to the device and how to undo it |
+| [KEYBINDINGS.md](docs/KEYBINDINGS.md) | keys, including the Fn layer |
+| [G1_FINDINGS.md](docs/G1_FINDINGS.md) | hardware facts: display, input, battery, audio |
+| [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](specifications/CLAUDE_CODE_BRIEF_pocketterm35_sway.md) | plan for the Sway setup, with checks for each step |
+| [VISION_pocket_shell.md](specifications/VISION_pocket_shell.md) | plan for Pocket Shell |
 | [pocket_shell/](pocket_shell/) | code of Pocket Shell |
 | [bluetooth_page/](bluetooth_page/) | window that finds, pairs and connects Bluetooth devices |
 | [voice_demo/](voice_demo/) | demo: speech to text, answer from the local model, answer read aloud |

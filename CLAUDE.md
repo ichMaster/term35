@@ -5,21 +5,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project state
 
 The device environment is partly done: see the status lines in the brief and the
-Progress table in [CHANGELOG.md](CHANGELOG.md). Its configuration files are in
+Progress table in [CHANGELOG.md](docs/CHANGELOG.md). Its configuration files are in
 [device/](device/). The application is at the **prototype** stage: a chat window for
 the local Gemma model, without Claude. All prototype phases are written; the owner's
 check on the device is left. Read "Scope: the prototype comes first" in the
 vision before working on it. Two design documents:
 
-- [VISION_pocket_shell.md](VISION_pocket_shell.md) — the product:
+- [VISION_pocket_shell.md](specifications/VISION_pocket_shell.md) — the product:
   a native handheld front end for Claude Code.
-- [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](CLAUDE_CODE_BRIEF_pocketterm35_sway.md)
+- [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](specifications/CLAUDE_CODE_BRIEF_pocketterm35_sway.md)
   — the device it runs on: turning a Waveshare PocketTerm35 into a Sway kiosk.
 
 These two are the specification. Read both before writing code; when a decision
-here conflicts with them, they win. There are no commands to document until the
-first package lands — if you create one, add its run/test/lint invocations to
-this file.
+here conflicts with them, they win.
+
+Where documents go:
+
+- `specifications/` — what is to be built and why: concepts, visions, briefs, plans.
+  Written before the work; the status of each phase is kept there.
+- `docs/` — what exists: the change log, keys, hardware findings, instructions.
+  Written during and after the work.
+- The root keeps only `README.md`, `LICENSE` and this file, because GitHub and Claude
+  Code look for them there.
+
+If you create a package, add its run, test and lint commands to this file.
 
 This is its own **public** git repository (GitHub, MIT). Never commit
 `term35-connect.txt`: it holds passwords and is listed in `.gitignore`. Keep IP
@@ -34,7 +43,7 @@ They are separate and independently deliverable:
    Pi OS install on the device: Sway, Waybar, nwg-drawer, foot. This is system
    administration over SSH against real hardware, not code in this repo. Output
    is config files under `~/.config/{sway,waybar,nwg-drawer,foot}` on the
-   device, plus `CHANGELOG.md` and `README.md` here.
+   device, plus `docs/CHANGELOG.md` and `README.md` here.
 2. **Pocket Shell (the vision).** A Python 3 / GTK4 / libadwaita app that
    wraps the Claude Agent SDK. This is what gets built in this repo.
 
@@ -85,7 +94,7 @@ to forget:
 
 For device work specifically: keep Raspberry Pi OS as the base and apt as the
 only package source, never remove the stock desktop (it is the fallback), back
-up every system file before editing it, record every change in `CHANGELOG.md`,
+up every system file before editing it, record every change in `docs/CHANGELOG.md`,
 and verify each step on the device before moving to the next.
 
 ## Commands

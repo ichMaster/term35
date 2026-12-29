@@ -7,7 +7,7 @@ Format: what changed, why, how to undo it.
 
 ## Progress
 
-Gates are defined in `CLAUDE_CODE_BRIEF_pocketterm35_sway.md`. Status checked
+Gates are defined in `specifications/CLAUDE_CODE_BRIEF_pocketterm35_sway.md`. Status checked
 against the device on 2026-12-26; G5, G6, G7 and G9 on 2026-12-29.
 
 | Gate | Status | What is done / what is left |
@@ -23,7 +23,7 @@ against the device on 2026-12-26; G5, G6, G7 and G9 on 2026-12-29.
 | G8 Documentation | partial | done: `CHANGELOG.md`, `KEYBINDINGS.md`. `README.md` (first version). Left: run the install steps on a fresh card, final review |
 | G9 Battery | **closed** | not possible: the device reports no battery level to the system |
 
-Pocket Shell (`VISION_pocket_shell.md`): all five prototype phases are done; the owner's
+Pocket Shell (`specifications/VISION_pocket_shell.md`): all five prototype phases are done; the owner's
 check on the device is left.
 
 ## 2026-09-09

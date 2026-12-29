@@ -120,7 +120,7 @@ class WorkerBackend(Backend):
 
 
 def gemma(*options):
-    """Gemma 4 E2B on this device, installed in ~/llm (see CHANGELOG.md).
+    """Gemma 4 E2B on this device, installed in ~/llm (see docs/CHANGELOG.md).
     Options go to gemma_worker.py: --audio, --system TEXT."""
     python = os.environ.get("POCKET_SHELL_PYTHON", str(Path.home() / "llm/venv/bin/python"))
     model = os.environ.get("POCKET_SHELL_MODEL", str(Path.home() / "llm/models/gemma-4-E2B-it.litertlm"))

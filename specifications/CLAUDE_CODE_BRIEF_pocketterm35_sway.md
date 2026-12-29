@@ -40,7 +40,7 @@ purpose-built handheld UI rather than a shrunken desktop.
   from source unless a required package is missing.
 - Do not remove the stock desktop. It must remain available as a fallback.
 - Every change must be reversible: keep backups of any system file you edit
-  and record all changes in CHANGELOG.md in the project folder.
+  and record all changes in docs/CHANGELOG.md in the project folder.
 - All configuration lives in the user's home directory under
   ~/.config/sway, ~/.config/waybar, ~/.config/nwg-drawer, ~/.config/foot.
 - No emoji or icon fonts in bar or launcher text; use plain text and
@@ -65,7 +65,7 @@ roll back to.
 
 ### G1 — Reconnaissance (Task 1)
 
-**Status:** done (2026-09-09). Results in `G1_FINDINGS.md`.
+**Status:** done (2026-09-09). Results in `docs/G1_FINDINGS.md`.
 
 Inspect and report before changing anything: OS version, session type
 (X11/Wayland), display outputs (`wlr-randr` or `/sys/class/drm`), touch device
@@ -141,7 +141,7 @@ upright with `Transform: normal`, so the rotation contingency does not apply.
 **Status:** done (2026-12-29). All gate checks passed. Two additions to the plan
 below: a keyboard layout indicator (`sway/language`), and a start script,
 `~/.config/waybar/start.sh`, without which the bar does not appear. See
-`CHANGELOG.md`.
+`docs/CHANGELOG.md`.
 
 A single thin bar at the bottom with workspaces, Wi-Fi and clock, laid out to
 fit the screen.
@@ -258,7 +258,7 @@ window#waybar { background: #1c1c1c; color: #d0d0d0; }
 
 **Status:** done (2026-12-29). All gate checks passed. Different from the plan
 below: two columns instead of three, `single_click=true` for touch, and a height
-that leaves the bar visible. See `CHANGELOG.md`.
+that leaves the bar visible. See `docs/CHANGELOG.md`.
 
 A full-screen application grid, opened by key **and** by touch.
 
@@ -345,7 +345,7 @@ appear without images, the missing piece is an icon theme
 **Status:** done (2026-12-29). Both directions were run on the device and SSH
 survived both reboots. Autologin of the stock desktop was off and is on again
 since then. The claim below that the `~/.profile` block becomes inert was
-wrong and is now fixed by an extra condition. See `CHANGELOG.md`.
+wrong and is now fixed by an extra condition. See `docs/CHANGELOG.md`.
 
 #### Implementation
 
@@ -369,7 +369,7 @@ Run the full cycle on the device:
 4. Restore Sway: `sudo systemctl set-default multi-user.target && sudo reboot`
 5. Verify Sway is back and the bar is up.
 
-A full teardown (removing configs and packages) is documented in `CHANGELOG.md`
+A full teardown (removing configs and packages) is documented in `docs/CHANGELOG.md`
 but is **not** part of this gate — the gate tests the fallback a user would
 actually reach for, not a factory reset.
 
@@ -381,7 +381,7 @@ fallback.
 
 ### G8 — Documentation (Task 8)
 
-**Status:** partial. Done: `CHANGELOG.md`, `KEYBINDINGS.md`, first version of
+**Status:** partial. Done: `docs/CHANGELOG.md`, `docs/KEYBINDINGS.md`, first version of
 `README.md`. Left: run the install steps on a fresh card, final review.
 
 #### Implementation
@@ -397,19 +397,19 @@ fallback.
    `ssh-keygen -R <ip>` is needed, because that failure looks exactly like a
    wrong password.
 3. **Revert** — the single command, plus how to come back.
-4. **Hardware facts that are not guessable** — link to `G1_FINDINGS.md` and
-   `KEYBINDINGS.md` rather than repeating them.
+4. **Hardware facts that are not guessable** — link to `docs/G1_FINDINGS.md` and
+   `docs/KEYBINDINGS.md` rather than repeating them.
 
-`CHANGELOG.md` must already list every change with its reversal; at this gate it
+`docs/CHANGELOG.md` must already list every change with its reversal; at this gate it
 is reviewed for completeness against the device rather than extended.
 
 #### Gate
 
 - A reader could reproduce the setup from scratch and revert it using the
   documentation alone.
-- Every entry in `CHANGELOG.md` has a reversal command, and every backup
+- Every entry in `docs/CHANGELOG.md` has a reversal command, and every backup
   referenced actually exists on the device (`ls ~/sway-migration-backup/`).
-- `KEYBINDINGS.md` matches the deployed Sway config — diff the binding list
+- `docs/KEYBINDINGS.md` matches the deployed Sway config — diff the binding list
   against `grep bindsym ~/.config/sway/config`.
 
 ### Optional — On-screen keyboard (Task 7)
@@ -428,7 +428,7 @@ anything that can appear must have a visible way to disappear.
 ### G9 — Battery (deferred to last)
 
 **Status:** closed with the negative result (2026-12-29), option 1 below, by
-decision of the device owner. The statement is in `README.md` and `CHANGELOG.md`.
+decision of the device owner. The statement is in `README.md` and `docs/CHANGELOG.md`.
 
 Deliberately last, because nothing else depends on it and it may prove
 impossible. G1 established there is **no host-visible battery telemetry**:
@@ -443,7 +443,7 @@ impossible. G1 established there is **no host-visible battery telemetry**:
 #### Implementation options, in order of increasing risk
 
 **1. Accept the negative result (recommended).** Document the absence in
-`README.md` and `CHANGELOG.md`, leave the module out of the bar, and close the
+`README.md` and `docs/CHANGELOG.md`, leave the module out of the bar, and close the
 gate. This is an acceptable outcome, not a failure.
 
 **2. Under-voltage as a crude proxy.** The Pi reports power problems even
@@ -469,7 +469,7 @@ back up the running `code.py` before touching anything.
 #### Gate
 
 Either a live battery indicator in Waybar, **or** a written statement in
-`README.md` and `CHANGELOG.md` that battery reporting is unavailable in
+`README.md` and `docs/CHANGELOG.md` that battery reporting is unavailable in
 hardware, naming the two paths above and why they were not taken.
 **Closing this gate with the negative result is an acceptable outcome.**
 
@@ -484,7 +484,7 @@ hardware, naming the two paths above and why they were not taken.
 - Brightness and volume keys still function on-device; they are outside the
   compositor by design, not a missing feature.
 - Reverting to the stock desktop is a documented, single-step change.
-- All edits are listed in CHANGELOG.md.
+- All edits are listed in docs/CHANGELOG.md.
 
 ## Known failure modes
 
@@ -507,4 +507,4 @@ Learned on this device, not theoretical:
   itself leaving fullscreen and moves focus nowhere, which looks like a dead
   key because the tab bar is hidden. Chain `fullscreen disable; focus ...`.
 - **Published firmware maps do not match this unit.** The community Fn tables
-  disagree with the hardware; trust `KEYBINDINGS.md`, which was verified here.
+  disagree with the hardware; trust `docs/KEYBINDINGS.md`, which was verified here.
