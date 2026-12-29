@@ -19,6 +19,9 @@ vision before working on it. Two design documents:
 These two are the specification. Read both before writing code; when a decision
 here conflicts with them, they win.
 
+A third one, [CONCEPT_agent.md](specifications/CONCEPT_agent.md), is a draft of the next
+stage. Do not build from it before the owner has accepted it.
+
 Where documents go:
 
 - `specifications/` — what is to be built and why: concepts, visions, briefs, plans.

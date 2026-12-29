@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Mockups for ../CONCEPT_agent.md. One screen at a time: mockups.html#home, #chat, #files, #actions, #alerts.
+     512x384 is the real size of the screen in the units of the programs. -->
+<html lang="en"><head><meta charset="utf-8"><title>Lad mockups</title><style>
+:root { --bg:#17191c; --raised:#23262b; --high:#30343b; --line:#363a42; --text:#eef0f2; --soft:#a9afb8;
+  --blue:#6cb0f0; --select:#23507a; --green:#79c99a; --orange:#eba06f; --amber:#efc062; --red:#f08078; }
+* { box-sizing:border-box; margin:0; }
+body { background:#000; font:15px/1.35 Inter,"SF Pro Text",system-ui,sans-serif; color:var(--text); }
+.screen { display:none; width:512px; height:384px; background:var(--bg); flex-direction:column; overflow:hidden; }
+.screen:target { display:flex; }
+header { height:34px; display:flex; align-items:center; gap:8px; padding:0 8px 0 12px; flex:none; }
+header b { font-size:15px; font-weight:600; } header .sub { color:var(--soft); font-size:12.5px; flex:1; white-space:nowrap; overflow:hidden; }
+.chip { font-size:12px; padding:3px 9px; border-radius:11px; background:var(--raised); color:var(--soft); white-space:nowrap; }
+.chip.warn { color:#201804; background:var(--amber); font-weight:600; }
+.dot { display:inline-block; width:7px; height:7px; border-radius:4px; margin-right:5px; vertical-align:1px; }
+main { flex:1; min-height:0; padding:4px 12px; overflow:hidden; display:flex; flex-direction:column; gap:8px; }
+.input { flex:none; margin:4px 8px 6px; height:40px; background:var(--raised); border:1px solid var(--line); border-radius:12px; display:flex; align-items:center; padding:0 4px 0 12px; color:var(--soft); }
+.input span { flex:1; white-space:nowrap; overflow:hidden; } .input .typed { color:var(--text); }
+.round { width:32px; height:32px; border-radius:9px; display:grid; place-items:center; margin-left:4px; background:var(--high); }
+.round.go { background:var(--blue); }
+svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.go svg { color:#0c1a28; } .round:not(.go) svg { color:var(--text); }
+.bar { flex:none; height:16px; background:#000; font-size:10.5px; color:var(--soft); display:flex; justify-content:space-between; padding:0 8px; line-height:16px; }
+.card { background:var(--raised); border-radius:12px; padding:8px 12px; }
+.row { display:flex; align-items:center; gap:10px; } .grow { flex:1; min-width:0; } .soft { color:var(--soft); font-size:12.5px; }
+.button { border-radius:9px; padding:0 14px; height:38px; display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--high); font-weight:600; font-size:14px; }
+.button.main { background:var(--blue); color:#0c1a28; } .button i { font-style:normal; font-weight:500; opacity:.7; font-size:12px; }
+.key { font-size:11.5px; color:var(--soft); border:1px solid var(--line); border-radius:5px; padding:1px 6px; white-space:nowrap; }
+code { font:12.5px/1.35 "DejaVu Sans Mono",Menlo,monospace; color:#dfe5ec; }
+h3 { font-size:12.5px; font-weight:600; color:var(--soft); margin-bottom:-3px; }
+.apps { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; } .app { text-align:center; font-size:12px; color:var(--text); }
+.app div { height:44px; border-radius:12px; background:var(--raised); display:grid; place-items:center; margin-bottom:3px; } .app svg { width:22px; height:22px; }
+.app.at div { background:var(--select); outline:2px solid var(--blue); }
+.mine { align-self:flex-end; max-width:86%; background:var(--select); border-radius:13px 13px 3px 13px; padding:6px 11px; }
+.step { color:var(--soft); font-size:13.5px; display:flex; gap:8px; align-items:center; } .step svg { color:var(--green); width:15px; height:15px; flex:none; }
+.panels { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:0 4px; }
+.panel { background:#1c1f23; border-radius:9px; overflow:hidden; border:1.5px solid transparent; } .panel.on { border-color:var(--blue); }
+.path { font-size:12px; color:var(--soft); padding:3px 8px; background:var(--raised); white-space:nowrap; } .on .path { color:var(--text); font-weight:600; }
+.f { display:flex; align-items:center; gap:6px; height:21px; padding:0 8px; font-size:13px; white-space:nowrap; } .f span:nth-of-type(1){ flex:1; overflow:hidden; text-overflow:ellipsis; }
+.f em { font-style:normal; color:var(--soft); font-size:11.5px; } .f.dir { font-weight:600; } .f.mark { color:var(--amber); } .f.cur { background:var(--select); }
+.f svg { width:13px; height:13px; color:var(--soft); flex:none; }
+.keys { flex:none; display:grid; grid-template-columns:repeat(7,1fr); gap:3px; padding:0 4px 4px; } .keys div { background:var(--raised); border-radius:7px; height:28px; display:grid; place-items:center; font-size:12px; } .keys small { color:var(--soft); margin-right:3px; }
+.act { display:flex; align-items:center; gap:10px; height:34px; padding:0 10px; border-radius:9px; } .act.cur { background:var(--select); } .act span:first-of-type { flex:1; }
+.act svg { color:var(--soft); }
+.alert { display:flex; gap:10px; align-items:center; background:var(--raised); border-radius:12px; padding:7px 10px 7px 12px; } .alert .level { width:10px; height:10px; border-radius:5px; flex:none; }
+</style></head><body>
+<svg style="display:none"><defs>
+<g id="mic"><rect x="6.5" y="2" width="5" height="8.5" rx="2.5"/><path d="M3.8 8.5a5.2 5.2 0 0 0 10.4 0M9 13.7V16"/></g>
+<g id="send"><path d="M9 15V3.5M4.2 8 9 3.2 13.8 8"/></g><g id="ok"><path d="M3.5 9.5 7.3 13 14.5 5"/></g>
+<g id="folder"><path d="M2 5.2c0-.9.6-1.4 1.4-1.4h3.4l1.7 1.8h6.1c.9 0 1.4.6 1.4 1.4v6.2c0 .9-.5 1.4-1.4 1.4H3.4c-.8 0-1.4-.5-1.4-1.4z"/></g>
+<g id="file"><path d="M4.5 2.2h5.8l3.4 3.5v10.1H4.5zM10 2.4v3.6h3.5"/></g><g id="term"><rect x="2" y="3" width="14" height="12" rx="2"/><path d="m5 7 2.3 2L5 11M9.5 11.5h3"/></g>
+<g id="web"><circle cx="9" cy="9" r="6.8"/><path d="M2.2 9h13.6M9 2.2c4 4 4 9.6 0 13.6-4-4-4-9.6 0-13.6"/></g><g id="game"><rect x="2" y="5" width="14" height="8.5" rx="4"/><path d="M6 7.7v3M4.5 9.2h3M12 8.2v.1M13 10.4v.1"/></g>
+<g id="head"><path d="M3 11V9a6 6 0 0 1 12 0v2"/><rect x="2" y="10" width="3.4" height="5" rx="1.5"/><rect x="12.600" y="10" width="3.400" height="5" rx="1.500"/></g></defs></svg>
+
+<section class="screen" id="home"><header><b>Lad</b><span class="sub"></span><span class="chip"><i class="dot" style="background:var(--green)"></i>Auto</span><span class="chip warn">1 alert</span></header>
+<main><div class="alert"><i class="level" style="background:var(--amber)"></i><div class="grow"><div>Disk is getting full: 0.9 GB left</div><div class="soft">since 14:20</div></div><span class="button" style="height:34px">Look</span></div>
+<h3>Continue</h3><div class="card row"><div class="grow"><div>Резервна копія фото на флешку</div><div class="soft">Claude, 12:05, finished</div></div><span class="key">Ctrl+O</span></div>
+<h3>Programs</h3><div class="apps"><div class="app at"><div><svg viewBox="0 0 18 18"><use href="#folder"/></svg></div>Files</div><div class="app"><div><svg viewBox="0 0 18 18"><use href="#web"/></svg></div>Chromium</div><div class="app"><div><svg viewBox="0 0 18 18"><use href="#term"/></svg></div>Terminal</div><div class="app"><div><svg viewBox="0 0 18 18"><use href="#game"/></svg></div>Luanti</div><div class="app"><div><svg viewBox="0 0 18 18"><use href="#head"/></svg></div>AirPods</div></div>
+<div class="soft">46 °C &nbsp;·&nbsp; memory 2.1 GB free &nbsp;·&nbsp; network ok</div></main>
+<div class="input"><span>Ask, or ! for a command</span><div class="round"><svg viewBox="0 0 18 18"><use href="#mic"/></svg></div><div class="round go"><svg viewBox="0 0 18 18"><use href="#send"/></svg></div></div><div class="bar"><span>apps &nbsp; 1</span><span>14:32</span><span>kbd &nbsp; UA &nbsp; Wi-Fi 57%</span></div></section>
+
+<section class="screen" id="chat"><header><b>System update</b><span class="sub"></span><span class="chip"><i class="dot" style="background:var(--orange)"></i>Claude</span></header>
+<main><div class="mine">Онови систему і перевір, чи працює звук</div>
+<div class="step"><svg viewBox="0 0 18 18"><use href="#ok"/></svg>Looked for updates: 14 packages, 3 for security</div>
+<div>Серед оновлень є PipeWire, він відповідає за звук. Після встановлення я перевірю динамік і навушники.</div>
+<div class="card" style="border:1px solid var(--amber);display:flex;flex-direction:column;gap:7px"><div class="row"><b class="grow" style="font-weight:600">Install 14 updates?</b><span class="soft" style="color:var(--amber)">changes the system</span></div>
+<code>sudo apt-get upgrade -y</code><div class="soft">Download 61 MB. The previous versions are written to the log.</div>
+<div class="row"><span class="button main grow">Allow <i>Y</i></span><span class="button grow">Deny <i>N</i></span><span class="button">Details <i>D</i></span></div></div></main>
+<div class="input"><span>Waiting for your answer</span><div class="round"><svg viewBox="0 0 18 18"><use href="#mic"/></svg></div><div class="round go"><svg viewBox="0 0 18 18"><use href="#send"/></svg></div></div><div class="bar"><span>apps &nbsp; 1</span><span>14:33</span><span>kbd &nbsp; UA &nbsp; Wi-Fi 57%</span></div></section>
+
+<section class="screen" id="files"><div class="panels" style="padding-top:4px"><div class="panel on"><div class="path">~/Photos &nbsp;<span style="color:var(--amber)">4 marked, 18 MB</span></div>
+<div class="f dir"><svg viewBox="0 0 18 18"><use href="#folder"/></svg><span>..</span></div><div class="f dir"><svg viewBox="0 0 18 18"><use href="#folder"/></svg><span>2026-11</span></div><div class="f mark"><svg viewBox="0 0 18 18"><use href="#file"/></svg><span>IMG_2041.jpg</span><em>4.2 M</em></div><div class="f mark"><svg viewBox="0 0 18 18"><use href="#file"/></svg><span>IMG_2042.jpg</span><em>4.6 M</em></div><div class="f mark cur"><svg viewBox="0 0 18 18"><use href="#file"/></svg><span>IMG_2043.jpg</span><em>4.4 M</em></div><div class="f mark"><svg viewBox="0 0 18 18"><use href="#file"/></svg><span>IMG_2050.jpg</span><em>4.8 M</em></div><div class="f"><svg viewBox="0 0 18 18"><use href="#file"/></svg><span>notes.md</span><em>2 K</em></div><div class="f"><svg viewBox="0 0 18 18"><use href="#file"/></svg><span>route-carpathians.gpx</span><em>310 K</em></div></div>
+<div class="panel"><div class="path">/media/usb &nbsp;11 GB free</div><div class="f dir"><svg viewBox="0 0 18 18"><use href="#folder"/></svg><span>..</span></div><div class="f dir"><svg viewBox="0 0 18 18"><use href="#folder"/></svg><span>backup</span></div><div class="f dir"><svg viewBox="0 0 18 18"><use href="#folder"/></svg><span>music</span></div><div class="f"><svg viewBox="0 0 18 18"><use href="#file"/></svg><span>list.txt</span><em>1 K</em></div></div></div>
+<div style="padding:5px 4px 0"><div class="card row" style="padding:6px 8px 6px 12px;border:1px solid var(--blue)"><div class="grow"><div style="font-size:14px">Copy 4 files into backup/2026-12, 18 MB</div><div class="soft"><i class="dot" style="background:var(--green)"></i>Local: new folder, nothing is replaced</div></div><span class="button main" style="height:34px">Do it <i>Y</i></span><span class="button" style="height:34px">No <i>N</i></span></div></div>
+<div class="input" style="height:36px;margin:5px 4px 5px"><span class="typed">позначене в backup, у папку за місяцем</span><div class="round" style="width:28px;height:28px"><svg viewBox="0 0 18 18"><use href="#mic"/></svg></div></div>
+<div class="keys"><div><span><small>3</small>View</span></div><div><span><small>4</small>Edit</span></div><div><span><small>5</small>Copy</span></div><div><span><small>6</small>Move</span></div><div><span><small>7</small>Folder</span></div><div><span><small>8</small>Delete</span></div><div><span><small>9</small>More</span></div></div><div class="bar"><span>apps &nbsp; 1</span><span>14:35</span><span>kbd &nbsp; UA &nbsp; Wi-Fi 57%</span></div></section>
+
+<section class="screen" id="actions"><header><b>Actions</b><span class="sub"></span><span class="key">Ctrl+K</span></header><main style="gap:2px"><div class="input" style="margin:0 0 6px;border-color:var(--blue)"><span class="typed">voi</span></div>
+<div class="act cur"><svg viewBox="0 0 18 18"><use href="#mic"/></svg><span>Talk: voice into text</span><span class="key">Ctrl+T</span></div><div class="act"><svg viewBox="0 0 18 18"><use href="#head"/></svg><span>Voice: Natalia</span><span class="key">Ctrl+G</span></div><div class="act"><svg viewBox="0 0 18 18"><use href="#head"/></svg><span>Read answers aloud with this voice: on</span><span class="key">Ctrl+R</span></div>
+<h3 style="margin:8px 0 2px 10px">Programs</h3><div class="act"><svg viewBox="0 0 18 18"><use href="#head"/></svg><span>Voice Demo</span></div>
+<h3 style="margin:8px 0 2px 10px">Ask</h3><div class="act"><svg viewBox="0 0 18 18"><use href="#send"/></svg><span>Send “voi” as a message</span></div></main><div class="bar"><span>apps &nbsp; 1</span><span>14:36</span><span>kbd &nbsp; UA &nbsp; Wi-Fi 57%</span></div></section>
+
+<section class="screen" id="alerts"><header><b>Alerts</b><span class="sub">2 now, 1 earlier today</span><span class="chip">Sound: alarms only</span></header><main style="gap:6px">
+<div class="alert"><i class="level" style="background:var(--red)"></i><div class="grow"><div>Supply voltage was too low</div><div class="soft">14:31, three times in 10 minutes</div></div><span class="button main" style="height:36px">Explain</span></div>
+<div class="alert"><i class="level" style="background:var(--amber)"></i><div class="grow"><div>Disk is getting full: 0.9 GB left</div><div class="soft">since 14:20, grew by 700 MB today</div></div><span class="button" style="height:36px">Explain</span></div>
+<h3 style="margin-top:4px">Earlier</h3><div class="alert" style="background:none;border:1px solid var(--line)"><i class="level" style="background:var(--line)"></i><div class="grow"><div style="color:var(--soft)">Processor was hot: 81 °C</div><div class="soft">11:02 to 11:09</div></div></div>
+<div class="card" style="margin-top:auto"><div class="soft"><i class="dot" style="background:var(--orange)"></i>Claude about the disk</div><div>700 МБ зайняв кеш пакетів. Його можна очистити без втрати даних.</div></div></main>
+<div class="input"><span>Ask about these alerts</span><div class="round"><svg viewBox="0 0 18 18"><use href="#mic"/></svg></div><div class="round go"><svg viewBox="0 0 18 18"><use href="#send"/></svg></div></div><div class="bar"><span>apps &nbsp; 1</span><span>14:32</span><span>kbd &nbsp; UA &nbsp; Wi-Fi 57%</span></div></section>
+</body></html>

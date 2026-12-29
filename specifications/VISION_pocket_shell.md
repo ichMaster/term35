@@ -20,7 +20,8 @@ Decided by the device owner on 2026-12-29. The application grows in this order:
 3. **Auto-routing.** The application chooses the model for each message. Off by
    default; the user turns it on by hand. Every answer shows which model wrote it.
 4. **Personal agent.** The owner will extend the application into a personal agent.
-   Its functions are not defined yet and will be described here first.
+   Proposal: [CONCEPT_agent.md](CONCEPT_agent.md), a draft that waits for the owner's
+   decisions. Until it is accepted, this document applies.
 
 The window talks to a model only through a small interface (start, send, stop, new
 conversation, close), so that a second model does not require changes to the window.

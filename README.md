@@ -42,6 +42,7 @@ Plans are in [specifications/](specifications/), descriptions of what exists are
 | [G1_FINDINGS.md](docs/G1_FINDINGS.md) | hardware facts: display, input, battery, audio |
 | [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](specifications/CLAUDE_CODE_BRIEF_pocketterm35_sway.md) | plan for the Sway setup, with checks for each step |
 | [VISION_pocket_shell.md](specifications/VISION_pocket_shell.md) | plan for Pocket Shell |
+| [CONCEPT_agent.md](specifications/CONCEPT_agent.md) | draft: Pocket Shell as an agent and the main shell of the device, with pictures of the interface |
 | [pocket_shell/](pocket_shell/) | code of Pocket Shell |
 | [bluetooth_page/](bluetooth_page/) | window that finds, pairs and connects Bluetooth devices |
 | [voice_demo/](voice_demo/) | demo: speech to text, answer from the local model, answer read aloud |
