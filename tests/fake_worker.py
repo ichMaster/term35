@@ -30,5 +30,7 @@ for line in sys.stdin:
             sys.exit(3)
         stop.clear()
         threading.Thread(target=answer, args=(message["text"],), daemon=True).start()
+    elif message["command"] == "transcribe":
+        emit("transcript", text=f"{message['language']}: {message['path']}", stopped=False)
     elif message["command"] == "stop":
         stop.set()

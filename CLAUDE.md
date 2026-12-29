@@ -89,6 +89,7 @@ and verify each step on the device before moving to the next.
 python3 -m unittest discover -s tests -t .      # tests, no display or model needed
 PYTHONPATH=~/pocket-shell python3 -m pocket_shell    # run, on the device
 PYTHONPATH=~/pocket-shell python3 -m bluetooth_page  # Bluetooth devices window
+PYTHONPATH=~/pocket-shell python3 -m voice_demo      # voice demo, needs a microphone
 ```
 
 The application is copied to `~/pocket-shell/` on the device. It needs

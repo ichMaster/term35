@@ -22,6 +22,7 @@ planned as a second model after that.
 | Full-screen launcher, opened by key or by touch | works |
 | Return to the stock desktop | works, tested in both directions |
 | Bluetooth page in the menu | works; AirPods not tried yet |
+| Voice Demo: speak to the local model and hear the answer | works with a test recording; AirPods not tried yet |
 | Battery level | not available, see [Battery](#battery) |
 | Pocket Shell, a chat window for the local model | prototype, in progress |
 
@@ -39,6 +40,7 @@ Details per step are in [CHANGELOG.md](CHANGELOG.md).
 | [VISION_pocket_shell.md](VISION_pocket_shell.md) | plan for Pocket Shell |
 | [pocket_shell/](pocket_shell/) | code of Pocket Shell |
 | [bluetooth_page/](bluetooth_page/) | window that finds, pairs and connects Bluetooth devices |
+| [voice_demo/](voice_demo/) | demo: speech to text, answer from the local model, answer read aloud |
 | [tests/](tests/) | tests |
 
 ## Install
@@ -101,6 +103,19 @@ curl -L -o ~/llm/models/gemma-4-E2B-it.litertlm \
 Then copy `device/llm/chat.sh` to `~/llm/` and
 `device/.local/share/applications/llm-chat.desktop` to
 `~/.local/share/applications/`, and correct the path in its `Exec` line.
+
+### Voice Demo (optional)
+
+Needs the Bluetooth page and the local language model from above.
+
+```bash
+sudo apt install --no-install-recommends rhvoice rhvoice-ukrainian
+cp -r pocket_shell voice_demo ~/pocket-shell/
+```
+
+Then copy `device/.local/share/applications/voice-demo.desktop` to
+`~/.local/share/applications/` and correct the path in its `Exec` line. The language
+and the voice are set at the top of `voice_demo/app.py`.
 
 ## Return to the stock desktop
 

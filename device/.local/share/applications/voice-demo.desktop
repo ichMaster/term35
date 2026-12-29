@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Voice Demo
+Comment=Speak to the language model on this device and hear its answer
+Exec=env PYTHONPATH=/home/ich/pocket-shell python3 -m voice_demo
+Icon=audio-input-microphone
+Categories=Utility;
+Keywords=voice;speech;gemma;ai;

@@ -136,8 +136,8 @@ class Bluetooth:
 
     # Actions
 
-    def start(self):
-        """Register for pairing, switch the adapter on, search."""
+    def start(self, then):
+        """Register for pairing, switch the adapter on, then call `then`."""
         adapter = self.adapter()
         if not adapter:
             self.message("No Bluetooth adapter found.")
@@ -148,11 +148,11 @@ class Bluetooth:
                       GLib.Variant("(os)", (AGENT_PATH, "DisplayOnly")), None,
                       Gio.DBusCallFlags.NONE, 10000, None, self.on_registered)
         if self.powered():
-            self.search()
+            then()
         else:
             self.set(adapter.get_object_path(), ADAPTER, "Powered", GLib.Variant("b", True),
                      lambda error: self.message(f"Bluetooth stays off: {error.message}") if error
-                     else self.search())
+                     else then())
 
     def on_registered(self, bus, result):
         try:

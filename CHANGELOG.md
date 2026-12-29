@@ -892,6 +892,28 @@ Not taken, by decision of the device owner:
 - **Reverse:** `sudo apt-get remove rhvoice rhvoice-ukrainian && sudo apt-get
   autoremove`.
 
+### Voice Demo in the menu
+
+- **What it does:** press Talk, speak, press Done. Gemma turns the recording into
+  text, answers it, and RHVoice reads the answer aloud sentence by sentence while the
+  rest is still being written. Everything runs on the device.
+- **Change:** `voice_demo/` in this repository, copied to `~/pocket-shell/`, with
+  `~/.local/share/applications/voice-demo.desktop`. The Headphones button opens the
+  Bluetooth list; headphones paired before are connected at the start.
+- **Measured** with a phrase made by RHVoice and played into a virtual microphone:
+  8 s of speech became text in 6.0 s, the voice started 3.4 s after that. The window
+  takes 39 MB, the model process up to 1.5 GB of resident memory. One recording is
+  limited to 29 s.
+- **Two problems found and fixed on the way:**
+  1. Without a microphone the system records what the loudspeaker plays. The demo now
+     checks that the default source is a microphone.
+  2. In LiteRT-LM 0.21 a conversation that was stopped once gives only empty answers.
+     `gemma_worker.py` now continues in a new conversation with the same history. This
+     concerned Pocket Shell as well.
+- **Not tried yet:** AirPods, a human voice, and sound from the loudspeaker.
+- **Reverse:** `rm -r ~/pocket-shell/voice_demo
+  ~/.local/share/applications/voice-demo.desktop`.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
@@ -905,6 +927,7 @@ Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
 | Waybar | bottom bar, started by Sway through `~/.config/waybar/start.sh`. `graphical-session.target` is inactive under Sway, so `waybar.service` does not start a second bar |
 | Launcher | `wofi`, two-column grid; opens when the session starts; `$mod+d` or the `apps` button in the bar opens and closes it |
 | Bluetooth | own page in the menu; no device paired yet |
+| Voice | "Voice Demo" in the menu: Gemma recognises speech and answers, RHVoice reads aloud; needs a microphone |
 | Battery | no level available to the system; closed at G9 |
 | Keyboard | English (US) and Ukrainian, switched with Alt+Shift; on-screen keyboard behind the `kbd` button |
 | Local model | Gemma 4 E2B in `~/llm`, started from the menu as "LLM Chat"; 2.0 GB of disk space left |

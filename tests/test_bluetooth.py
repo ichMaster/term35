@@ -31,7 +31,7 @@ class BluetoothTest(unittest.TestCase):
         from bluetooth_page.bluez import Bluetooth
         cls.messages = []
         cls.page = Bluetooth(lambda: None, cls.messages.append)
-        cls.page.start()
+        cls.page.start(cls.page.search)
 
     @classmethod
     def tearDownClass(cls):

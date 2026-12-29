@@ -19,6 +19,7 @@ class Backend:
       ready   the model can answer; data: model, limit (context size in tokens)
       text    a piece of the answer; data: text
       done    the answer is complete; data: stopped, tokens (context used)
+      transcript  the text of a recording; data: text, stopped
       error   the request failed, the backend still works; data: message
       closed  the backend ended and cannot be used any more; data: message
     """
@@ -31,8 +32,12 @@ class Backend:
     def send(self, text):
         raise NotImplementedError
 
+    def transcribe(self, path, language):
+        """Turn a recording (WAV, up to 30 s) into text, outside the conversation."""
+        raise NotImplementedError
+
     def stop(self):
-        """Interrupt the current answer. A done event follows."""
+        """Interrupt the current answer. A done or transcript event follows."""
         raise NotImplementedError
 
     def new_conversation(self):
@@ -84,6 +89,9 @@ class WorkerBackend(Backend):
     def send(self, text):
         self._command("send", text=text)
 
+    def transcribe(self, path, language):
+        self._command("transcribe", path=str(path), language=language)
+
     def stop(self):
         self._command("stop")
 
@@ -105,9 +113,10 @@ class WorkerBackend(Backend):
             self._process.wait()
 
 
-def gemma():
-    """Gemma 4 E2B on this device, installed in ~/llm (see CHANGELOG.md)."""
+def gemma(*options):
+    """Gemma 4 E2B on this device, installed in ~/llm (see CHANGELOG.md).
+    Options go to gemma_worker.py: --audio, --system TEXT."""
     python = os.environ.get("POCKET_SHELL_PYTHON", str(Path.home() / "llm/venv/bin/python"))
     model = os.environ.get("POCKET_SHELL_MODEL", str(Path.home() / "llm/models/gemma-4-E2B-it.litertlm"))
     worker = str(Path(__file__).with_name("gemma_worker.py"))
-    return WorkerBackend([python, worker, model], "Gemma 4 E2B")
+    return WorkerBackend([python, worker, model, *options], "Gemma 4 E2B")

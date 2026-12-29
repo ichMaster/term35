@@ -82,6 +82,15 @@ The prototype is finished when a question can be typed, answered, stopped and fo
 again later on the device without touching the screen, with the window under 150 MB
 (the model process, up to 1.6 GB, is counted separately).
 
+## Voice demo
+
+**Status: works with a test recording; AirPods and a human voice not tried yet.**
+
+A separate small program, `voice_demo/`, that shows voice input and output with local
+models only: Gemma turns speech into text and answers, RHVoice reads the answer aloud.
+It uses the same model process as the prototype. Whether voice becomes part of Pocket
+Shell is not decided.
+
 ## Later version with Claude
 
 The original plan, not part of the prototype.

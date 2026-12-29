@@ -36,6 +36,13 @@ Windows never split the screen — every application is a full-width tab.
 | `Backspace` twice, or tap `Forget` twice | forget a paired device |
 | `S` | start or stop the search |
 
+## Voice Demo
+
+| Keys | Action |
+|---|---|
+| `Space` or `Enter`, or tap the large button | talk, done, stop the answer |
+| `H` | open or close the headphones page (keys as in the Bluetooth page) |
+
 ## Fn layer (handled by the RP2040, not by Sway)
 
 | Keys | Action |

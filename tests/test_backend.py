@@ -46,6 +46,10 @@ class WorkerBackendTest(unittest.TestCase):
         self.backend.send("again")
         self.assertEqual(self.answer()[0], "again ")
 
+    def test_recording_comes_back_as_text(self):
+        self.backend.transcribe(Path("/tmp/запис.wav"), "Ukrainian")
+        self.assertEqual(self.next(), ("transcript", {"text": "Ukrainian: /tmp/запис.wav", "stopped": False}))
+
     def test_crash_is_reported_and_later_calls_are_harmless(self):
         self.backend.send("crash")
         kind, data = self.next()

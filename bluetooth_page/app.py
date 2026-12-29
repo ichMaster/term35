@@ -80,9 +80,13 @@ class Row(Gtk.ListBoxRow):
         self.button.set_visible(device.paired)
 
 
-class Window(Gtk.ApplicationWindow):
-    def __init__(self, app):
-        super().__init__(application=app, title="Bluetooth", default_width=512, default_height=343)
+class DevicesPage(Gtk.Box):
+    """The device list with its own status line. `on_change()` is called after every
+    change of a device; `begin(bluetooth)` replaces the search at the start."""
+
+    def __init__(self, on_change=None, begin=None):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.on_change = on_change
         self.rows = {}
         self.status = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
         self.button = Gtk.Button(focusable=False)
@@ -97,14 +101,8 @@ class Window(Gtk.ApplicationWindow):
             label="No devices yet.\nPut the headphones in pairing mode:\n"
                   "case open, hold its button until the light blinks white.",
             justify=Gtk.Justification.CENTER, margin_top=60))
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        page.append(top)
-        page.append(Gtk.ScrolledWindow(vexpand=True, child=self.list, hscrollbar_policy=Gtk.PolicyType.NEVER))
-        self.set_child(page)
-
-        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        keys.connect("key-pressed", self.on_key)
-        self.add_controller(keys)
+        self.append(top)
+        self.append(Gtk.ScrolledWindow(vexpand=True, child=self.list, hscrollbar_policy=Gtk.PolicyType.NEVER))
 
         self.bluetooth = None
         try:
@@ -115,7 +113,7 @@ class Window(Gtk.ApplicationWindow):
             return
         self.status.set_label("Bluetooth")
         self.refresh()
-        self.bluetooth.start()
+        self.bluetooth.start(lambda: begin(self.bluetooth) if begin else self.bluetooth.search())
 
     def refresh(self):
         if not self.bluetooth:
@@ -137,6 +135,8 @@ class Window(Gtk.ApplicationWindow):
             first = self.list.get_row_at_index(0)
             self.list.select_row(first)
             first.grab_focus()
+        if self.on_change:
+            self.on_change()
 
     def toggle_search(self):
         if self.bluetooth.searching():
@@ -146,6 +146,7 @@ class Window(Gtk.ApplicationWindow):
             self.bluetooth.search()
 
     def on_key(self, _controller, keyval, keycode, _state):
+        """For a key controller of the window."""
         row = self.list.get_selected_row()
         if keyval in (Gdk.KEY_Delete, Gdk.KEY_BackSpace) and row:
             row.ask()
@@ -157,7 +158,19 @@ class Window(Gtk.ApplicationWindow):
         return False
 
 
+class Window(Gtk.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Bluetooth", default_width=512, default_height=343)
+        page = DevicesPage()
+        self.set_child(page)
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-pressed", page.on_key)
+        self.add_controller(keys)
+
+
 class App(Gtk.Application):
+    css = CSS
+
     def __init__(self):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.window = None
@@ -166,7 +179,7 @@ class App(Gtk.Application):
         Gtk.Application.do_startup(self)
         Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
         css = Gtk.CssProvider()
-        css.load_from_string(CSS)
+        css.load_from_string(self.css)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
