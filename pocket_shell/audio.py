@@ -19,6 +19,11 @@ PIECE_MIN, PIECE_MAX = 100, 200
 PAUSE = 3
 SILENT = 150                # a piece without a louder sample than this has no speech
 WAKE_SECONDS = 1.5          # silence played before the first word
+# Ukrainian voices of RHVoice with their greetings, and for each the voice that reads
+# English words, if the package rhvoice-english is installed.
+VOICES = {"natalia": "Привіт! Я Наталія.", "marianna": "Привіт! Я Маріанна.",
+          "anatol": "Привіт! Я Анатоль.", "volodymyr": "Привіт! Я Володимир."}
+ENGLISH_VOICES = {"natalia": "slt", "marianna": "clb", "anatol": "bdl", "volodymyr": "alan"}
 
 
 def has_microphone():
@@ -44,9 +49,11 @@ def find_cut(levels):
 
 
 def write_wav(path, data):
+    """A recording for the model, with a second of silence at its end. Without it, when a
+    recording ends within a word, the model goes on with the text of its instruction."""
     with wave.open(str(path), "wb") as file:
         file.setparams((1, 2, RATE, 0, "NONE", None))
-        file.writeframes(data)
+        file.writeframes(data + bytes(RATE * 2))
 
 
 class Recorder:
@@ -137,7 +144,7 @@ class Speaker:
 
     def wake(self):
         """Call early, when speech is expected soon."""
-        if self.silence is None:
+        if self.silence is None or self.silence.poll() is not None:     # the file has an end
             try:
                 self.silence = subprocess.Popen(["pw-play", self.silence_file], stdin=subprocess.DEVNULL,
                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -168,7 +175,8 @@ class Speaker:
     def _work(self):
         while True:
             turn, text = self.queue.get()
-            if (self._run(turn, ["RHVoice-test", "-p", self.voice, "-o", self.file], text)
+            voices = "+".join(filter(None, (self.voice, ENGLISH_VOICES.get(self.voice))))
+            if (self._run(turn, ["RHVoice-test", "-p", voices, "-o", self.file], text)
                     and self._begin(turn, text)):
                 self._run(turn, ["pw-play", self.file])
             with self.lock:

@@ -1,8 +1,8 @@
 """Model process: runs Gemma with LiteRT-LM. Started by backend.WorkerBackend.
 
 Runs with the Python of ~/llm/venv, not with the system Python of the window.
-Commands on stdin:  send (text), stop, new; with --audio also transcribe (path, language)
-Events on stdout:   ready, text, done, transcript, error (see backend.Backend)
+Commands on stdin:  send (text), stop, new (history); with --audio also transcribe (path, language)
+Events on stdout:   ready, text, done, forgot, transcript, error (see backend.Backend)
 """
 
 import argparse
@@ -15,6 +15,8 @@ import threading
 import wave
 
 CONTEXT_TOKENS = 4096
+ANSWER_TOKENS = 800         # kept free for an answer; a longer one goes on while there is space
+MESSAGE_TOKENS = 8          # what the chat template adds to a message, rounded up
 SYSTEM = ("You are an assistant on a handheld computer with a small screen. "
           "Answer briefly, in the language of the user's message.")
 
@@ -49,7 +51,7 @@ class Worker:
         if audio:
             self.warm_up_audio()
         self.history = []
-        self.chat = self.conversation()
+        self.chat = None                    # made from the history when it is needed
         self.emit("ready", model=os.path.basename(model), limit=CONTEXT_TOKENS)
 
     def conversation(self, history=(), **options):
@@ -108,7 +110,7 @@ class Worker:
         self.run(self.recognise, path, language)
 
     def stream(self, conversation, message, on_text):
-        """Pass on the pieces of one answer. Returns False after an error."""
+        """Pass on the pieces of one answer. Returns the error, if there was one."""
         with self.current_lock:
             self.current = conversation
         try:
@@ -119,32 +121,71 @@ class Worker:
                     on_text(str(chunk))
         except Exception as error:  # the library reports a cancelled answer this way too
             if not self.stopping.is_set():
-                self.emit_last("error", message=f"{type(error).__name__}: {error}")
-                return False
+                return error
         finally:
             with self.current_lock:
                 self.current = None
+        return None
+
+    def size(self, text):
+        return len(self.engine.tokenize(text)) + MESSAGE_TOKENS
+
+    def end_chat(self):
+        if self.chat is not None:
+            self.chat.__exit__(None, None, None)
+            self.chat = None
+
+    def make_room(self, text):
+        """Have a chat in which the text and an answer fit. If the history is too long,
+        leave out its oldest questions with their answers. Returns False if the text
+        alone is too long."""
+        needed = self.size(text) + ANSWER_TOKENS
+        space = CONTEXT_TOKENS - self.size(self.system) - needed
+        if space < 0:
+            self.emit_last("error", too_long=True, message=(
+                f"The message is too long for the model: {self.size(text)} tokens, "
+                f"{self.size(text) + space} fit."))
+            return False
+        if self.chat is not None:
+            if self.chat.token_count + needed <= CONTEXT_TOKENS:
+                return True
+            # Leave out more than necessary. Otherwise the model would have to read the
+            # whole history again before each of the next answers.
+            space = min(space, CONTEXT_TOKENS // 2)
+        self.end_chat()
+        sizes = [self.size(message["content"]) for message in self.history]
+        start = 0
+        while sum(sizes[start:]) > space:
+            start += 2
+        if start:
+            self.history = self.history[start:]
+            self.emit("forgot", messages=start)
+        self.chat = self.conversation(self.history)
         return True
 
     def generate(self, text):
+        if not self.make_room(text):
+            return
         pieces = []
 
         def on_text(piece):
             pieces.append(piece)
             self.emit("text", text=piece)
 
-        worked = self.stream(self.chat, text, on_text)
+        error = self.stream(self.chat, text, on_text)
         tokens = self.chat.token_count
         if pieces:
             self.history += [{"role": "user", "content": text},
                              {"role": "model", "content": "".join(pieces)}]
-        if self.stopping.is_set():
+        if error or self.stopping.is_set():
             # LiteRT-LM 0.21: a conversation that was cancelled once gives only empty
             # answers. Continue in a new one with the same history.
-            self.chat.__exit__(None, None, None)
-            self.chat = self.conversation(self.history)
-        if worked:
-            self.emit_last("done", stopped=self.stopping.is_set(), tokens=tokens)
+            self.end_chat()
+        if error:
+            self.emit_last("error", message=f"{type(error).__name__}: {error}")
+        else:
+            # At the end of the context the library ends the answer without an error.
+            self.emit_last("done", stopped=self.stopping.is_set(), tokens=tokens, cut=tokens >= CONTEXT_TOKENS)
 
     def recognise(self, path, language):
         # In a conversation of its own, so that the recording and the instruction do
@@ -153,8 +194,10 @@ class Worker:
         likeliest_words = self.lib.SamplerConfig(top_k=1, top_p=1.0, temperature=1.0)
         with self.engine.create_conversation(
                 max_output_tokens=400, sampler_config=likeliest_words) as conversation:
-            worked = self.stream(conversation, self.speech(path, language), pieces.append)
-        if worked:
+            error = self.stream(conversation, self.speech(path, language), pieces.append)
+        if error:
+            self.emit_last("error", message=f"{type(error).__name__}: {error}")
+        else:
             self.emit_last("transcript", stopped=self.stopping.is_set(), text="".join(pieces).strip())
 
     def stop(self):
@@ -164,13 +207,12 @@ class Worker:
                 if self.current is not None:
                     self.current.cancel_process()
 
-    def new(self):
+    def new(self, history=()):
         self.stop()
         if self.answer is not None:
             self.answer.join()
-        self.history = []
-        self.chat.__exit__(None, None, None)
-        self.chat = self.conversation()
+        self.history = list(history)
+        self.end_chat()
 
 
 def read_ahead(model):

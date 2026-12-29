@@ -23,7 +23,8 @@ against the device on 2026-12-26; G5, G6, G7 and G9 on 2026-12-29.
 | G8 Documentation | partial | done: `CHANGELOG.md`, `KEYBINDINGS.md`. `README.md` (first version). Left: run the install steps on a fresh card, final review |
 | G9 Battery | **closed** | not possible: the device reports no battery level to the system |
 
-Pocket Shell (`VISION_pocket_shell.md`): prototype phase 1 done.
+Pocket Shell (`VISION_pocket_shell.md`): all five prototype phases are done; the owner's
+check on the device is left.
 
 ## 2026-09-09
 
@@ -940,6 +941,42 @@ Not taken, by decision of the device owner:
   answers had invented words and once Korean letters. Voice Demo uses it as well.
 - **Reverse:** `rm ~/.local/share/applications/pocket-shell.desktop`.
 
+### Pocket Shell, prototype phases 2 to 5
+
+- **Change:** `pocket_shell/`, `voice_demo/` and `bluetooth_page/` updated in
+  `~/pocket-shell/`; `sudo apt-get install -y --no-install-recommends rhvoice-english`
+  (63 MB). `audio.py` moved from `voice_demo/` to `pocket_shell/`, both programs use it.
+- **Formatted answers:** headings, lists, code, tables, links. A line is formatted when
+  it is complete; the last one is plain text until then.
+- **Conversations** are saved in `~/.local/share/pocket-shell/conversations/`, one file
+  each, message by message. An earlier one can be opened and continued: the model gets
+  its messages again.
+- **Text from a file:** up to 6000 characters, UTF-8 only. The model reads about 95
+  tokens/s; with a file of 5900 characters the answer began after 19 s.
+- **Voice:** dictation up to five minutes into the message field, answers read aloud
+  sentence by sentence, the four voices, the list of headphones. Headphones paired
+  before are connected at the start, as in Voice Demo. From the end of a 3.6 s dictation
+  to the first spoken word: 10 s. English words are now read by an English voice.
+- **When a conversation is too long** for the 4096 tokens of the model, its oldest
+  messages are left out and a note says so. A message that does not fit by itself is
+  refused and stays in the message field.
+- **Measured:** the window takes 42 MB, the model process up to 1.6 GB of resident
+  memory (1.1 GB if shared pages are divided), ready 3 s after the start.
+- **Found and fixed on the way:**
+  1. When a recording ended within a word, the model added the text of its own
+     instruction. Recordings now end with a second of silence. Voice Demo had this too.
+  2. Without a given language the model sometimes wrote Ukrainian speech down in
+     Russian. The language is therefore a setting, Ukrainian at first.
+- **Known limit:** Stop during "reading the message" takes effect only when the model
+  has read all of it, up to 30 s for the longest messages.
+- **Verified** in an invisible second Sway: with the real model, RHVoice and a recorded
+  phrase in place of the microphone; the pages and error cases with a stand-in for the
+  model and for BlueZ. **Not tried yet:** the touchscreen, real headphones and a human
+  voice in this program.
+- **Reverse:** `git checkout 24da4fb` and copy the three folders again; `rm -r
+  ~/.local/share/pocket-shell ~/.config/pocket-shell`; `sudo apt-get remove
+  rhvoice-english`.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
@@ -953,10 +990,11 @@ Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
 | Waybar | bottom bar, started by Sway through `~/.config/waybar/start.sh`. `graphical-session.target` is inactive under Sway, so `waybar.service` does not start a second bar |
 | Launcher | `wofi`, two-column grid; opens when the session starts; `$mod+d` or the `apps` button in the bar opens and closes it |
 | Bluetooth | own page in the menu; AirPods Pro 3 paired |
+| Pocket Shell | in the menu: chat with the local model, by keyboard or voice |
 | Voice | "Voice Demo" in the menu: Gemma recognises speech and answers, RHVoice reads aloud; needs a microphone |
 | Battery | no level available to the system; closed at G9 |
 | Keyboard | English (US) and Ukrainian, switched with Alt+Shift; on-screen keyboard behind the `kbd` button |
-| Local model | Gemma 4 E2B in `~/llm`, started from the menu as "LLM Chat"; 2.0 GB of disk space left |
+| Local model | Gemma 4 E2B in `~/llm`, started from the menu as "LLM Chat"; 1.8 GB of disk space left |
 
 ### Full rollback to the stock desktop
 

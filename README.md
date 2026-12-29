@@ -7,8 +7,9 @@ workspaces, clock, keyboard layout and Wi-Fi. The stock Raspberry Pi OS desktop
 stays installed and can be restored with one command.
 
 The repository also holds Pocket Shell, a native chat application for this device.
-Its prototype works with a language model that runs on the device itself. Claude is
-planned as a second model after that.
+Its prototype works with a language model that runs on the device itself: typed or
+dictated questions, formatted answers that can be read aloud, saved conversations.
+Claude is planned as a second model after that.
 
 ## Status
 
@@ -24,7 +25,7 @@ planned as a second model after that.
 | Bluetooth page in the menu | works, tried with AirPods Pro 3 |
 | Voice Demo: speak to the local model and hear the answer | works, tried with AirPods Pro 3 |
 | Battery level | not available, see [Battery](#battery) |
-| Pocket Shell, a chat window for the local model | prototype, in progress |
+| Pocket Shell, a chat window for the local model, with voice | prototype complete, not yet tried by hand |
 
 Details per step are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -104,12 +105,26 @@ Then copy `device/llm/chat.sh` to `~/llm/` and
 `device/.local/share/applications/llm-chat.desktop` to
 `~/.local/share/applications/`, and correct the path in its `Exec` line.
 
+### Pocket Shell (optional)
+
+Needs the Bluetooth page and the local language model from above.
+
+```bash
+sudo apt install --no-install-recommends gir1.2-adw-1 rhvoice rhvoice-ukrainian rhvoice-english
+cp -r pocket_shell ~/pocket-shell/
+```
+
+Then copy `device/.local/share/applications/pocket-shell.desktop` to
+`~/.local/share/applications/` and correct the path in its `Exec` line.
+Conversations are kept in `~/.local/share/pocket-shell/conversations/`, one text file
+for each, and settings in `~/.config/pocket-shell/settings.json`.
+
 ### Voice Demo (optional)
 
 Needs the Bluetooth page and the local language model from above.
 
 ```bash
-sudo apt install --no-install-recommends rhvoice rhvoice-ukrainian
+sudo apt install --no-install-recommends rhvoice rhvoice-ukrainian rhvoice-english
 cp -r pocket_shell voice_demo ~/pocket-shell/
 ```
 

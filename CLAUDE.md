@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The device environment is partly done: see the status lines in the brief and the
 Progress table in [CHANGELOG.md](CHANGELOG.md). Its configuration files are in
 [device/](device/). The application is at the **prototype** stage: a chat window for
-the local Gemma model, without Claude. Read "Scope: the prototype comes first" in the
+the local Gemma model, without Claude. All prototype phases are written; the owner's
+check on the device is left. Read "Scope: the prototype comes first" in the
 vision before working on it. Two design documents:
 
 - [VISION_pocket_shell.md](VISION_pocket_shell.md) — the product:
@@ -44,7 +45,11 @@ They are separate and independently deliverable:
   Electron, no WebKit.
 - The prototype uses the local model through LiteRT-LM, in its own process
   (`pocket_shell/gemma_worker.py`, Python of `~/llm/venv`). The window knows only the
-  `Backend` class in `pocket_shell/backend.py`; keep GTK out of that module.
+  `Backend` class in `pocket_shell/backend.py`. GTK is used only in `app.py`,
+  `chat_view.py` and `pages.py`; keep it out of the other modules, so that the tests run
+  without a display.
+- Prototype conversations are JSON lines files written by `pocket_shell/store.py`. This
+  is only for the local model; conversations with Claude stay in Claude Code's store.
 - Claude comes after the prototype, with manual switching between models.
   Auto-routing comes later still and is off until the user turns it on.
 - Claude's transport is the **Claude Agent SDK for Python**, one long-lived session per

@@ -11,7 +11,8 @@ Decided by the device owner on 2026-12-29. The application grows in this order:
 1. **Prototype (current scope).** A chat window for the language model that already
    runs on the device, Gemma 4 E2B through LiteRT-LM. No account, no network.
    It contains: sending a message, an answer that appears as it is produced, Stop,
-   formatted text, saved conversations, and inserting text from a file.
+   formatted text, saved conversations, inserting text from a file, dictation,
+   and answers read aloud.
    It does not contain: tool calls, permission prompts, diffs, the Files and
    Terminal pages. The model is too weak for multi-step work on code.
 2. **Claude as a second model.** Through the Agent SDK, see "Later version with
@@ -73,10 +74,15 @@ language model on the device and is meant to grow into a personal agent.
 
 1. **[done]** Window with a plain text view: send, answer as it is produced,
    Stop, new conversation.
-2. **[not started]** Formatted answers: headings, lists, code, with the converter
+2. **[done]** Formatted answers: headings, lists, code, with the converter
    described above.
-3. **[not started]** Saved conversations and a list to return to them.
-4. **[not started]** Inserting text from a file into a message.
+3. **[done]** Saved conversations and a list to return to them.
+4. **[done]** Inserting text from a file into a message.
+5. **[done]** Voice, added by the owner on 2026-12-29: dictation into the message, the
+   answer read aloud, and the list of Bluetooth headphones from the voice demo.
+
+All phases are checked with the real model in an invisible window. Left: the owner's
+check on the device, with the touchscreen, AirPods and a human voice.
 
 The prototype is finished when a question can be typed, answered, stopped and found
 again later on the device without touching the screen, with the window under 150 MB
@@ -88,8 +94,8 @@ again later on the device without touching the screen, with the window under 150
 
 A separate small program, `voice_demo/`, that shows voice input and output with local
 models only: Gemma turns speech into text and answers, RHVoice reads the answer aloud.
-It uses the same model process as the prototype. Whether voice becomes part of Pocket
-Shell is not decided.
+It uses the model process and the audio module of Pocket Shell, which has the same
+functions since phase 5. The demo stays as the simpler program with one large button.
 
 ## Later version with Claude
 

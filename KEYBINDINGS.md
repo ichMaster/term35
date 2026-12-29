@@ -27,6 +27,30 @@ matrix, bottom row). It is Sway's `$mod`.
 
 Windows never split the screen — every application is a full-width tab.
 
+## Pocket Shell
+
+The letters work in both layouts: Cyrillic `с` counts as `c`.
+
+| Keys | Action |
+|---|---|
+| `Enter` / `Shift+Enter` | send / new line |
+| `Ctrl+C` | stop the answer, the dictation, or the voice; otherwise copy |
+| `Ctrl+N` | new conversation |
+| `Ctrl+O` | list of saved conversations |
+| `Ctrl+F` | insert text from a file |
+| `Ctrl+T` | talk, press again when done; the text goes into the message |
+| `Enter` during a dictation | done, and send at once |
+| `Ctrl+L` | language of the dictation: Ukrainian or English |
+| `Ctrl+R` | read answers aloud, on or off; turning it on reads the latest answer again |
+| `Ctrl+G` | next voice |
+| `Ctrl+B` | headphones, voice and language settings |
+| `Ctrl+E` | show or hide the text of files in your messages |
+| `PageUp` / `PageDown`, `Ctrl+↑` / `Ctrl+↓` | scroll |
+
+In the lists: type to find, `↑` / `↓` and `Enter` choose, `Backspace` goes to the
+folder above, `Delete` (`Fn+Backspace`) twice deletes a conversation, `Escape` or the
+same `Ctrl` key closes the list.
+
 ## Bluetooth page
 
 | Keys | Action |

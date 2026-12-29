@@ -9,8 +9,8 @@ import wave
 from pathlib import Path
 from unittest import mock
 
-from voice_demo import audio
-from voice_demo.audio import (Recorder, Speaker, find_cut, has_microphone, speakable, split_sentences,
+from pocket_shell import audio
+from pocket_shell.audio import (Recorder, Speaker, find_cut, has_microphone, speakable, split_sentences,
                               write_wav)
 
 PROGRAMS = {
@@ -107,7 +107,8 @@ class AudioTest(unittest.TestCase):
         write_wav(self.folder / "r.wav", recorder.next_piece(final=True))
         with wave.open(str(self.folder / "r.wav")) as file:
             self.assertEqual((file.getnchannels(), file.getsampwidth(), file.getframerate()), (1, 2, 16000))
-            self.assertGreaterEqual(file.getnframes(), 4800)
+            self.assertGreaterEqual(file.getnframes(), 4800 + 16000)
+            self.assertFalse(any(file.readframes(10 ** 6)[-32000:]))     # silence at the end
 
     def test_sentences_are_spoken_in_order(self):
         speaker = self.speaker()

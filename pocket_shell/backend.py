@@ -18,9 +18,13 @@ class Backend:
     Events are passed to on_event(kind, data), called from another thread:
       ready   the model can answer; data: model, limit (context size in tokens)
       text    a piece of the answer; data: text
-      done    the answer is complete; data: stopped, tokens (context used)
+      done    the answer is complete; data: stopped, tokens (context used),
+              cut (the context was full before the answer was complete)
+      forgot  the conversation became too long and the model no longer sees its
+              oldest messages; data: messages (how many)
       transcript  the text of a recording; data: text, stopped
-      error   the request failed, the backend still works; data: message
+      error   the request failed, the backend still works; data: message,
+              too_long (true if the message does not fit and was not accepted)
       closed  the backend ended and cannot be used any more; data: message
     """
 
@@ -40,7 +44,9 @@ class Backend:
         """Interrupt the current answer. A done or transcript event follows."""
         raise NotImplementedError
 
-    def new_conversation(self):
+    def new_conversation(self, history=()):
+        """Forget the conversation. `history` is an earlier one to go on with:
+        {"role": "user" or "model", "content": text} in turn."""
         raise NotImplementedError
 
     def close(self):
@@ -95,8 +101,8 @@ class WorkerBackend(Backend):
     def stop(self):
         self._command("stop")
 
-    def new_conversation(self):
-        self._command("new")
+    def new_conversation(self, history=()):
+        self._command("new", history=list(history))
 
     def close(self):
         if self._process is None:

@@ -9,13 +9,11 @@ from bluetooth_page import app as devices  # sets the GTK version and renderer
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 from pocket_shell import backend
-
-from .audio import LIMIT_SECONDS, Recorder, Speaker, has_microphone, split_sentences, write_wav
+from pocket_shell.audio import (LIMIT_SECONDS, VOICES, Recorder, Speaker, has_microphone, split_sentences,
+                                write_wav)
 
 APP_ID = "io.github.ichmaster.VoiceDemo"
 LANGUAGE = "Ukrainian"
-VOICES = {"natalia": "Привіт! Я Наталія.", "marianna": "Привіт! Я Маріанна.",
-          "anatol": "Привіт! Я Анатоль.", "volodymyr": "Привіт! Я Володимир."}
 VOICE_FILE = Path(GLib.get_user_config_dir()) / "voice-demo" / "voice"     # the chosen one
 SYSTEM = ("Ти голосовий помічник. Твою відповідь прочитають уголос. Відповідай українською, "
           "одним-трьома короткими реченнями, без списків, без форматування і без емодзі.")

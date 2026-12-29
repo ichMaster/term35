@@ -2,9 +2,9 @@
 Type=Application
 Name=Pocket Shell
 GenericName=Local language model
-Comment=Chat window for the language model on this device
+Comment=Chat with the language model on this device, by keyboard or voice
 Exec=env PYTHONPATH=/home/ich/pocket-shell python3 -m pocket_shell
 Icon=user-available
 Terminal=false
 Categories=Utility;
-Keywords=llm;chat;gemma;claude;ai;
+Keywords=llm;chat;gemma;claude;ai;voice;speech;
