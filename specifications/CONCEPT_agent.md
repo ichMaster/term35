@@ -1,23 +1,22 @@
-# Concept: Lad, the agent and main shell of the PocketTerm35
+# Concept: OkaPi, the agent and main shell of the PocketTerm35
 
-**Status:** draft of 2026-12-29, waiting for the owner's decisions (section 13). Nothing
-described here is built yet. When it is accepted, it replaces "Later version with Claude"
-and steps 2 to 4 of the scope in [VISION_pocket_shell.md](VISION_pocket_shell.md).
+**Status:** accepted by the owner on 2026-12-29. Nothing described here is built yet; the
+next step is phase 0 (section 14). This document replaces "Later version with Claude" and
+steps 2 to 4 of the scope in [VISION_pocket_shell.md](VISION_pocket_shell.md).
 
 ## 1. What it is
 
-Lad is Pocket Shell extended into an agent. It is the first thing on the screen after
-power-on. The owner types or says what should be done; Lad answers, starts programs,
+OkaPi is Pocket Shell extended into an agent. It is the first thing on the screen after
+power-on. The owner types or says what should be done; OkaPi answers, starts programs,
 works with files, installs software, changes the configuration of the system, uses git
 and the internet. Two models do the work: Gemma on the device for simple requests, and
 Claude for complex ones or when the owner asks for it. A separate small process watches
 the system and reports problems.
 
-**The name.** *Lad* (Ukrainian "лад") means order, a state in which things work as they
-should. It has three letters, is read almost the same in both languages, and fits the
-narrow title bar. In English "lad" is also an ordinary word for a young man, so a web
-search for it is of no use; for a personal device this does not matter. The file manager
-is *Lad Commander*, named "Files" in the interface. Other candidates: *Marko*, *Kobza*.
+**The name.** The okapi is an animal; the word is the same in English and Ukrainian
+("окапі") and ends in Pi, like the computer the program runs on. The file manager is *OkaPi
+Commander*, named "Files" in the interface. From phase 1 the program and its folder are
+called `okapi`; until then they keep the name `pocket_shell`.
 
 ## 2. What the owner asked for
 
@@ -95,6 +94,23 @@ session itself stays in Claude Code's own folder, so that `claude --resume` can 
 
 **Which Claude model:** Opus 5.6 by default, Sonnet 5.6 or Haiku 5.5 as a setting.
 
+### OpenCode: not now
+
+[OpenCode](https://opencode.ai/docs/) is an open-source agent for many model providers.
+Checked on 2026-12-29, version 2.7.0:
+
+| Question | Finding |
+|---|---|
+| Claude with the owner's plan | possible, but OpenCode then [starts Claude Code itself](https://opencode.ai/docs/providers/). The Claude Agent SDK does the same without a program in between |
+| Control from our window | possible: it has an HTTP interface for sessions, approvals and Stop. An SDK is documented for TypeScript only |
+| Gemma on the device | not useful: with 4096 tokens there is little space left after the instructions and functions of a coding agent (estimate) |
+| Disk and memory | 129 MB download next to Claude Code; there are open reports of a [growing database](https://github.com/anomalyco/opencode/issues/58436) and [growing memory use](https://github.com/anomalyco/opencode/issues/56058) |
+| Its own interface | a terminal program, which is what section 9 moves away from |
+
+It becomes useful if the owner wants models of other providers, for example with a ChatGPT
+or GitHub Copilot plan. It would then be one more worker next to Claude and Gemma. For this
+reason the events between window and workers must not contain anything specific to Claude.
+
 ## 5. Functions
 
 | Group | Examples | Gemma | Claude |
@@ -102,7 +118,7 @@ session itself stays in Claude Code's own folder, so that `claude --resume` can 
 | Programs | list, open, switch to, close | yes | yes |
 | State | temperature, memory, disk, network, alerts | yes | yes |
 | Sound | connect headphones, choose the voice, read aloud on or off | yes | yes |
-| Files | everything in Lad Commander | simple ones | yes |
+| Files | everything in OkaPi Commander | simple ones | yes |
 | Bash | any command | no | yes |
 | Packages | find, install, remove, update with apt | no | yes |
 | System | services, logs, Wi-Fi, configuration files, power | no | yes |
@@ -127,12 +143,12 @@ without a question.
 | **Read** | read a file, `git status`, web search, open a program | runs at once, shown as one line |
 | **Change** | edit a file at home, commit, download, move to the trash | asks; `A` allows this kind until the end of the conversation |
 | **System** | sudo, apt, `/etc`, services, final deletion, `git push`, restart, sending a file out | asks every time and shows the exact command |
-| **Owner only** | formatting a disk, removing the stock desktop or SSH, the keyboard firmware, Lad's own approval rules | Lad does not run it, but shows the command for the terminal |
+| **Owner only** | formatting a disk, removing the stock desktop or SSH, the keyboard firmware, OkaPi's own approval rules | OkaPi does not run it, but shows the command for the terminal |
 
 Rules:
 
 1. A command that cannot be classified counts as System.
-2. After Lad has read something from the internet in a task, `A` is not in force until the
+2. After OkaPi has read something from the internet in a task, `A` is not in force until the
    task ends. A page can contain text that tries to give the model orders.
 3. An approval takes `Y` or `N` only if the message field was empty when it appeared.
    Otherwise a letter typed at that moment could approve it. `Ctrl+Y` always works.
@@ -142,7 +158,7 @@ Rules:
    Claude and GitHub, the browser profile.
 6. `Ctrl+C` stops the task. Commands already completed stay in the log.
 
-In the SDK a hook sees every call first; there Lad logs it, assigns the class and refuses
+In the SDK a hook sees every call first; there OkaPi logs it, assigns the class and refuses
 "Owner only". The `can_use_tool` callback asks the owner. Read-only commands
 [do not reach that callback](https://code.claude.com/docs/en/agent-sdk/permissions),
 which matches the class Read.
@@ -153,7 +169,7 @@ The SDK also has a sandbox for bash, but its
 [documentation](https://code.claude.com/docs/en/sandboxing) says it is not a security
 boundary, so this concept does not rely on it.
 
-## 7. Files: Lad Commander
+## 7. Files: OkaPi Commander
 
 ![Files page](ui/files.png)
 
@@ -214,7 +230,7 @@ related log lines, explains the cause and proposes a repair, which needs approva
 | Security | system log | wrong passwords, new open port, new autostart entry | SSH login from an unknown address |
 | Updates | apt, once a day | security updates available | |
 | Headphones | BlueZ | battery under 15% | |
-| Lad itself | shell | an approval is waiting, the Claude limit is reached | |
+| OkaPi itself | shell | an approval is waiting, the Claude limit is reached | |
 
 The limits are starting values and can be changed. **The battery of the device cannot be
 watched**, because the hardware does not report its level
@@ -261,10 +277,10 @@ its own text field with the existing Markdown converter.
 
 ## 10. Main shell
 
-1. Sway starts Lad instead of the launcher and starts it again if it ends unexpectedly.
-2. `CMD+A` returns to Lad from any program. Programs open as tabs, as now.
+1. Sway starts OkaPi instead of the launcher and starts it again if it ends unexpectedly.
+2. `CMD+A` returns to OkaPi from any program. Programs open as tabs, as now.
 3. `CMD+D` (launcher), `CMD+Enter` (terminal) and SSH stay as they are and do not depend on
-   Lad. If Lad does not start, the device remains usable.
+   OkaPi. If OkaPi does not start, the device remains usable.
 4. bash stays the login shell. The stock desktop stays installed.
 
 ## 11. Memory, disk space and cost
@@ -304,19 +320,21 @@ SDK can stop a task at a set amount, but this is an estimate too and can be exce
 Unchanged: Python, GTK 4 and libadwaita, the Agent SDK as the only way to Claude, sessions
 in Claude Code's folder, every action has a key, no Electron, no WebKit.
 
-## 13. Decisions for the owner
+## 13. Decisions of the owner
 
-| # | Question | Proposal |
+Taken on 2026-12-29.
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | Name | Lad |
+| 1 | Name | OkaPi, in place of the proposed Lad |
 | 2 | Look of the interface | as in the pictures |
 | 3 | Sign-in for Claude | the owner's own plan; an API key if the limits of the plan are too small |
-| 4 | Root rights | sudo asks for the password in a dialog of Lad and remembers it for 15 minutes. The other way, sudo without a password, is more comfortable, but then any program of this user can become root without a question |
+| 4 | Root rights | sudo asks for the password in a dialog of OkaPi and remembers it for 15 minutes. Not taken: sudo without a password, because any program of this user could then become root without a question |
 | 5 | Approvals | the four classes of section 6 |
-| 6 | Disk space | use a larger SD card before phase 2; 1.8 GB is little for the SDK, updates and new programs |
+| 6 | Disk space | a larger SD card before phase 2, 64 GB or more, class A2. The present one has 16 GB with 1.8 GB free and reads about 24 MB/s |
 
 For decision 4: apt and dpkg already work without a password today, and a package can run
-any command as root. If the proposal is accepted, that exception should be removed.
+any command as root. That exception is removed in phase 3, when the dialog works.
 
 ## 14. Phases
 
@@ -324,14 +342,14 @@ Each phase ends with something usable on the device and with the owner's check.
 
 | Phase | Result | Check |
 |---|---|---|
-| 0. Measurements | no interface: the SDK runs on the device, the owner has signed in | memory, disk, time to the first word; web search with the plan; `claude --resume` opens a session made by the SDK; Gemma's choice of function on 40 requests in Ukrainian |
+| 0. Measurements (next) | no interface: the SDK runs on the device, the owner has signed in | memory, disk, time to the first word; web search with the plan; `claude --resume` opens a session made by the SDK; Gemma's choice of function on 40 requests in Ukrainian |
 | 1. New look | Home, chat and Actions with the functions of today | every action without touch; under 150 MB; start under 2 s |
 | 2. Claude in the chat | switching by hand, steps, approvals, Stop | a file is changed after an approval, and not after a refusal |
 | 3. Work on the system | packages, services, git, sudo dialog, log and undo | a program is installed, configured and removed again; a push to GitHub |
 | 4. Files | two panels, by keys and through the agent | the five requests of section 7 |
 | 5. Monitor | alerts, list, Explain | every alert is produced once artificially and appears once |
 | 6. Routing | Auto works | on 60 requests at most 3 complex ones stay with Gemma, and no simple device command fails |
-| 7. Main shell | Lad starts with the device | power-on, a forced crash, and work without network |
+| 7. Main shell | OkaPi starts with the device | power-on, a forced crash, and work without network |
 
 Phases 4 and 5 do not depend on Claude and can be moved forward.
 

@@ -15,13 +15,10 @@ Decided by the device owner on 2026-12-29. The application grows in this order:
    and answers read aloud.
    It does not contain: tool calls, permission prompts, diffs, the Files and
    Terminal pages. The model is too weak for multi-step work on code.
-2. **Claude as a second model.** Through the Agent SDK, see "Later version with
-   Claude" below. The user switches between the local model and Claude by hand.
-3. **Auto-routing.** The application chooses the model for each message. Off by
-   default; the user turns it on by hand. Every answer shows which model wrote it.
-4. **Personal agent.** The owner will extend the application into a personal agent.
-   Proposal: [CONCEPT_agent.md](CONCEPT_agent.md), a draft that waits for the owner's
-   decisions. Until it is accepted, this document applies.
+2. **OkaPi, the agent and main shell of the device.** Claude as a second model,
+   automatic choice of the model, work on the system, files, alerts and a new interface.
+   Accepted on 2026-12-29 and described in [CONCEPT_agent.md](CONCEPT_agent.md). Where it
+   differs from this document, the concept applies.
 
 The window talks to a model only through a small interface (start, send, stop, new
 conversation, close), so that a second model does not require changes to the window.
@@ -100,7 +97,8 @@ functions since phase 5. The demo stays as the simpler program with one large bu
 
 ## Later version with Claude
 
-The original plan, not part of the prototype.
+The original plan, replaced by [CONCEPT_agent.md](CONCEPT_agent.md). Kept for the reasons
+behind it.
 
 ### Original one-line vision
 
