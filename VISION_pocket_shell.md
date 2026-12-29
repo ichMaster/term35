@@ -71,7 +71,7 @@ language model on the device and is meant to grow into a personal agent.
 
 ## Prototype phases
 
-1. **[in progress]** Window with a plain text view: send, answer as it is produced,
+1. **[done]** Window with a plain text view: send, answer as it is produced,
    Stop, new conversation.
 2. **[not started]** Formatted answers: headings, lists, code, with the converter
    described above.

@@ -53,6 +53,9 @@ class Worker:
         self.emit("ready", model=os.path.basename(model), limit=CONTEXT_TOKENS)
 
     def conversation(self, history=(), **options):
+        # With the settings of the library (temperature 1) Ukrainian answers had
+        # invented words and letters of other alphabets.
+        options.setdefault("sampler_config", self.lib.SamplerConfig(top_k=40, top_p=0.9, temperature=0.3))
         return self.engine.create_conversation(
             messages=[{"role": "system", "content": self.system}, *history],
             thinking_config=self.lib.ThinkingConfig(enable_thinking=False), **options)

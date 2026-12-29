@@ -23,7 +23,7 @@ against the device on 2026-12-26; G5, G6, G7 and G9 on 2026-12-29.
 | G8 Documentation | partial | done: `CHANGELOG.md`, `KEYBINDINGS.md`. `README.md` (first version). Left: run the install steps on a fresh card, final review |
 | G9 Battery | **closed** | not possible: the device reports no battery level to the system |
 
-Pocket Shell (`VISION_pocket_shell.md`): prototype phase 1 in progress.
+Pocket Shell (`VISION_pocket_shell.md`): prototype phase 1 done.
 
 ## 2026-09-09
 
@@ -846,7 +846,6 @@ Not taken, by decision of the device owner:
 
 - **Change:** `sudo apt-get install -y gir1.2-adw-1 gir1.2-gtk-4.0` (also installs
   `gir1.2-graphene-1.0`), and a first copy of the application in `~/pocket-shell/`.
-  It is not in the menu yet.
 - **Why:** Python access to GTK 4 and libadwaita for the prototype.
 - **Reverse:** `sudo apt-get remove gir1.2-adw-1 gir1.2-gtk-4.0
   gir1.2-graphene-1.0` and `rm -r ~/pocket-shell`.
@@ -925,6 +924,21 @@ Not taken, by decision of the device owner:
 - **Not tried yet:** sound from the loudspeaker.
 - **Reverse:** `rm -r ~/pocket-shell/voice_demo ~/.config/voice-demo
   ~/.local/share/applications/voice-demo.desktop`.
+
+### Pocket Shell in the menu, prototype phase 1
+
+- **Change:** `~/.local/share/applications/pocket-shell.desktop`; `pocket_shell/`
+  updated in `~/pocket-shell/`.
+- **Verified** in an invisible second Sway with the real model: sending, the answer
+  while it is produced, Stop and the next question after it, a new conversation. The
+  window appears after 0.4 s and takes 37 MB; the model is ready 3 s after the start
+  when its files are already in memory.
+- **Fixed:** shortcuts such as Ctrl+C did not work with a keyboard that has its own key
+  codes, such as the on-screen one, while Ukrainian was active. They now go by the
+  letter: Cyrillic `с` counts as `c`.
+- **Answers:** temperature 0.3 instead of the library's 1.0. Before that, Ukrainian
+  answers had invented words and once Korean letters. Voice Demo uses it as well.
+- **Reverse:** `rm ~/.local/share/applications/pocket-shell.desktop`.
 
 ## Current device state
 

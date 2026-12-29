@@ -24,6 +24,16 @@ textview, textview text { background: #1c1c1c; color: #d0d0d0; font-size: 15px; 
 button { border-radius: 0; padding: 0 14px; min-height: 0; }
 """
 
+# Letters on the same key in the Ukrainian and the English layout.
+SAME_KEY = dict(zip("йцукенгшщзфівапролдячсмить", "qwertyuiopasdfghjklzxcvbnm"))
+
+
+def english_letter(keyval):
+    """The letter for a shortcut, whichever layout is active. The key code cannot be
+    used for this: the on-screen keyboard has codes of its own."""
+    letter = chr(Gdk.keyval_to_unicode(keyval)).lower()
+    return SAME_KEY.get(letter, letter)
+
 
 class Window(Adw.ApplicationWindow):
     def __init__(self, app, model):
@@ -161,7 +171,7 @@ class Window(Adw.ApplicationWindow):
             self.send()
         self.input.grab_focus()
 
-    def on_key(self, _controller, keyval, keycode, state):
+    def on_key(self, _controller, keyval, _keycode, state):
         ctrl = state & Gdk.ModifierType.CONTROL_MASK
         if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter) and not state & Gdk.ModifierType.SHIFT_MASK:
             self.send()
@@ -173,13 +183,11 @@ class Window(Adw.ApplicationWindow):
             adjustment.set_value(adjustment.get_value() + (-step if up else step))
             return True
         if ctrl:
-            # Take the letter from the first layout (English), so that the
-            # shortcut also works while the Ukrainian layout is active.
-            letter = self.get_display().translate_key(keycode, Gdk.ModifierType(0), 0)[1]
-            if letter == Gdk.KEY_c and self.state == "answering":
+            letter = english_letter(keyval)
+            if letter == "c" and self.state == "answering":
                 self.model.stop()
                 return True
-            if letter == Gdk.KEY_n:
+            if letter == "n":
                 self.new_conversation()
                 return True
         return False
