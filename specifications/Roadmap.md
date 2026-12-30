@@ -37,8 +37,8 @@ after phase 1: Files by keys (4.1 to 4.7) and the monitor without explanations (
 
 **Tasks**
 
-- [ ] P.1 Test the page Keys on the device in an invisible window; look at its pictures
-- [ ] P.2 Install it, compare the checksums, commit
+- [x] P.1 Test the page Keys on the device in an invisible window; look at its pictures
+- [x] P.2 Install it, compare the checksums, commit
 - [ ] P.3 The owner tries typing, stop, conversations, dictation, reading aloud, headphones
 - [ ] P.4 Correct what was found
 

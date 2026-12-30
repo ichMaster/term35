@@ -15,7 +15,7 @@ from .audio import VOICES, Speaker  # noqa: E402
 from .chat_view import ChatView  # noqa: E402
 from .dictation import LANGUAGES, Dictation  # noqa: E402
 from .markdown import SpokenText  # noqa: E402
-from .pages import ConversationsPage, FilesPage, SoundPage  # noqa: E402
+from .pages import ConversationsPage, FilesPage, KeysPage, SoundPage  # noqa: E402
 from .store import Conversation, Settings  # noqa: E402
 
 APP_ID = "io.github.ichmaster.PocketShell"
@@ -27,11 +27,15 @@ textview, textview text { background: #1c1c1c; color: #d0d0d0; font-size: 15px; 
 .settings button { font-size: 12px; padding: 0 8px; min-height: 40px; }
 .bottom button { padding: 0 12px; }
 .recording { background: #8a2d2d; color: #ffffff; }
+.keys { font-size: 14px; }
+.keys .key { color: #ffffff; }
+.keys .heading { color: #8fb8e0; font-size: 13px; }
 levelbar block { min-height: 5px; border-radius: 0; }
 """
 HELP = ("Enter sends, Shift+Enter starts a new line, Ctrl+C stops.\n"
         "Ctrl+T talk, Ctrl+L its language, Ctrl+R read aloud, Ctrl+B sound.\n"
-        "Ctrl+N new conversation, Ctrl+O earlier ones, Ctrl+F text from a file.")
+        "Ctrl+N new conversation, Ctrl+O earlier ones, Ctrl+F text from a file.\n"
+        "Ctrl+K or the Keys button shows all keys at any time.")
 # Letters on the same key in the Ukrainian and the English layout.
 SAME_KEY = dict(zip("йцукенгшщзфівапролдячсмить", "qwertyuiopasdfghjklzxcvbnm"))
 
@@ -81,7 +85,8 @@ class Window(Adw.ApplicationWindow):
         bar = Gtk.Box(css_classes=["bar"])
         bar.append(self.status)
         for label, action in (("New", self.new_conversation), ("Chats", lambda: self.show_page("chats")),
-                              ("File", lambda: self.show_page("files")), ("Sound", lambda: self.show_page("sound"))):
+                              ("File", lambda: self.show_page("files")), ("Sound", lambda: self.show_page("sound")),
+                              ("Keys", lambda: self.show_page("keys"))):
             bar.append(self.make_button(label, action))
 
         self.chat = ChatView()
@@ -109,6 +114,7 @@ class Window(Adw.ApplicationWindow):
             "files": FilesPage(self.insert_file, self.close_page),
             "sound": SoundPage(self.toggle_reading, self.next_voice, self.next_language, self.on_headphones,
                                self.close_page),
+            "keys": KeysPage(self.close_page),
         }
         for name, page in self.others.items():
             self.pages.add_named(page, name)
@@ -465,8 +471,11 @@ class Window(Adw.ApplicationWindow):
         ctrl = state & Gdk.ModifierType.CONTROL_MASK
         letter = english_letter(keyval) if ctrl else ""
         page = self.pages.get_visible_child_name()
+        if page == "keys" and letter.isalpha() and letter != "k":
+            self.close_page()               # a shortcut found in the list works at once
+            page = "chat"
         shortcuts = {"r": self.toggle_reading, "g": self.next_voice, "l": self.next_language}
-        opens = {"o": "chats", "f": "files", "b": "sound"}
+        opens = {"o": "chats", "f": "files", "b": "sound", "k": "keys"}
         if letter in shortcuts:
             shortcuts[letter]()
             return True

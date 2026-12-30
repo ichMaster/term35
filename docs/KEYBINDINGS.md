@@ -46,6 +46,7 @@ The letters work in both layouts: Cyrillic `с` counts as `c`.
 | `Ctrl+B` | headphones, voice and language settings |
 | `Ctrl+E` | show or hide the text of files in your messages |
 | `PageUp` / `PageDown`, `Ctrl+↑` / `Ctrl+↓` | scroll |
+| `Ctrl+K`, or tap `Keys` | list of all keys; a `Ctrl` shortcut pressed there closes the list and works at once |
 
 In the lists: type to find, `↑` / `↓` and `Enter` choose, `Backspace` goes to the
 folder above, `Delete` (`Fn+Backspace`) twice deletes a conversation, `Escape` or the

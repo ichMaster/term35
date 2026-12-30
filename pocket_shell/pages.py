@@ -1,4 +1,4 @@
-"""Full-screen pages next to the chat: saved conversations, files, headphones and voice."""
+"""Full-screen pages next to the chat: saved conversations, files, headphones and voice, keys."""
 
 import time
 from pathlib import Path
@@ -7,6 +7,7 @@ from bluetooth_page import app as devices
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from . import files, store
+from .keys import KEYS
 
 ROWS = 200      # more would make the list slow; typing narrows it down
 
@@ -200,6 +201,42 @@ class FilesPage(ListPage):
 
     def back(self):
         self.choose(self.folder.parent)
+
+
+class KeysPage(Gtk.Box):
+    """All keys. The window carries out a shortcut that is pressed here."""
+
+    def __init__(self, on_close):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        back = Gtk.Button(label="Back", focusable=False)
+        back.connect("clicked", lambda _button: on_close())
+        top = Gtk.Box(css_classes=["status"])
+        top.append(Gtk.Label(label="Keys (Ctrl+K closes)", xalign=0, hexpand=True))
+        top.append(back)
+        table = Gtk.Grid(column_spacing=12, row_spacing=2, margin_start=8, margin_end=8, margin_bottom=8)
+        line = 0
+        for heading, keys in KEYS:
+            table.attach(Gtk.Label(label=heading, xalign=0, margin_top=8, css_classes=["heading"]), 0, line, 2, 1)
+            for line, (key, action) in enumerate(keys, line + 1):
+                table.attach(Gtk.Label(label=key, xalign=0, yalign=0, css_classes=["key"]), 0, line, 1, 1)
+                table.attach(Gtk.Label(label=action, xalign=0, wrap=True, hexpand=True), 1, line, 1, 1)
+            line += 1
+        self.scroll = Gtk.ScrolledWindow(vexpand=True, child=table, focusable=True, css_classes=["keys"],
+                                         hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.append(top)
+        self.append(self.scroll)
+
+    def open(self):
+        self.scroll.get_vadjustment().set_value(0)
+        self.scroll.grab_focus()
+
+    def on_key(self, _controller, keyval, _keycode, _state):
+        pages = {Gdk.KEY_Up: -0.2, Gdk.KEY_Down: 0.2, Gdk.KEY_Page_Up: -0.9, Gdk.KEY_Page_Down: 0.9}
+        if keyval not in pages:
+            return False
+        adjustment = self.scroll.get_vadjustment()
+        adjustment.set_value(adjustment.get_value() + pages[keyval] * adjustment.get_page_size())
+        return True
 
 
 class SoundPage(Gtk.Box):

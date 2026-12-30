@@ -977,6 +977,24 @@ Not taken, by decision of the device owner:
   ~/.local/share/pocket-shell ~/.config/pocket-shell`; `sudo apt-get remove
   rhvoice-english`.
 
+### Pocket Shell, list of keys
+
+- **Why:** the keys were shown only until the first message. Asked for by the device
+  owner.
+- **Change:** `Ctrl+K` or the `Keys` button opens a page with all keys of the program
+  and the most useful ones of the device. It can be opened at any time, also during an
+  answer or a dictation. A shortcut pressed on this page closes it and works at once.
+  The start text names `Ctrl+K`.
+- **Installed** on 2026-12-30 in `~/pocket-shell/`; the checksums of all 20 files are the
+  same as in the repository.
+- **Verified** on the device in an invisible second Sway: the page and its buttons, the
+  shortcuts pressed on it, stopping an answer and a dictation from it, an answer of the
+  real model. All 67 unit tests pass on the device. **Not tried yet:** the touchscreen.
+- **Known:** GTK sometimes writes "Trying to snapshot GtkGizmo without a current
+  allocation" when an answer grows while another page covers the chat. The version before
+  this one does it too; nothing wrong is seen in the window.
+- **Reverse:** `git checkout ba776b8 -- pocket_shell` and copy the folder again.
+
 ## Current device state
 
 Checked on 2026-12-26; the bar, keyboard and local model rows on 2026-12-29.
