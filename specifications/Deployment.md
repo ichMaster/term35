@@ -1,8 +1,8 @@
 # OkaPi: deployment strategy
 
 **Status:** draft of 2026-12-30, written from the accepted
-[concept](CONCEPT_agent.md). Until phase 1 the program is installed as described in the
-[README](../README.md#pocket-shell-optional). Each section says from which phase it applies.
+[concept](CONCEPT_agent.md). Pocket Shell stays installed as described in the
+[README](../README.md#pocket-shell-optional); nothing here changes it. Each section says from which phase it applies.
 
 ## 1. Rules
 
@@ -90,9 +90,12 @@ If step 6 fails, the script changes the link back and starts the old version.
 not rename or remove any. A previous version can therefore still read them. If this is not
 possible once, a copy of the folder is made first and the change log says so.
 
-**The move from Pocket Shell** in phase 1: conversations and settings are copied, not moved.
-`~/pocket-shell` stays until the owner has accepted the phase; then the old program is
-removed, and Voice Demo uses the new folder.
+**Pocket Shell stays.** `~/pocket-shell`, its menu entry, settings and conversations are not
+changed by any version of OkaPi; Voice Demo keeps using that folder. OkaPi gets its own menu
+entry and a copy of the conversations. `tools/deploy.sh` compares the checksums of
+`~/pocket-shell` before and after. Both programs use the model in `~/llm`. Open at the same
+time they would load it twice, up to 1.6 GB each, so OkaPi checks this before it starts Gemma
+and says that Pocket Shell is open.
 
 ## 6. Start with the device
 

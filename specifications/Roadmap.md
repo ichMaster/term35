@@ -7,8 +7,8 @@ Tasks are ticked when they are finished and checked.
 | Phase | Result | State |
 |---|---|---|
 | [Prototype](#prototype-remaining-work) | Pocket Shell with Gemma, voice, conversations | written; the owner's check is left |
-| [0](#phase-0-measurements) | the facts on which the design depends | next |
-| [1](#phase-1-new-look) | OkaPi with the new interface and today's functions | |
+| [0](#phase-0-measurements) | the facts on which the design depends | in work |
+| [1](#phase-1-new-look) | OkaPi as a new application: new interface, today's functions | |
 | [2](#phase-2-claude-in-the-chat) | Claude works in the chat, with approvals | |
 | [3](#phase-3-work-on-the-system) | programs, configuration, git, log and Undo | |
 | [4](#phase-4-files) | Files by keys and by request | |
@@ -101,14 +101,16 @@ after phase 1: Files by keys (4.1 to 4.7) and the monitor without explanations (
 
 1. The program looks like the pictures in [Design.md](Design.md) and no longer like a text
    terminal.
-2. All functions of the prototype still work; nothing of the owner's data is lost.
-3. The program is called OkaPi and is installed in versions that can be exchanged.
+2. OkaPi is a new application and has all functions of the prototype. Pocket Shell stays on the
+   device beside it, unchanged.
+3. OkaPi is installed in versions that can be exchanged.
 
 **Tasks**
 
-- [ ] 1.1 Rename the package to `okapi`, arrange the modules as in
-  [Architecture.md](Architecture.md#2-modules)
-- [ ] 1.2 Copy conversations and settings into the new folders
+- [ ] 1.1 New package `okapi` beside `pocket_shell`, with copies of the modules that are used
+  again, arranged as in [Architecture.md](Architecture.md#2-modules); own application id and
+  menu entry
+- [ ] 1.2 Copy the conversations of Pocket Shell once into the new folder
 - [ ] 1.3 Style sheet with the colours and sizes; common widgets: header, message field, row,
   card, note
 - [ ] 1.4 Chat as a list: my message, answer with Markdown, code block, model and time
@@ -120,8 +122,7 @@ after phase 1: Files by keys (4.1 to 4.7) and the monitor without explanations (
 - [ ] 1.9 `CMD+A`, workspace 1 for OkaPi; try to leave out the title line
 - [ ] 1.10 Window tests in the repository as `tests/window/`, one for each page
 - [ ] 1.11 `tools/deploy.sh` and `tools/back.sh`
-- [ ] 1.12 Remove `~/pocket-shell` after the owner's acceptance; point Voice Demo to the new
-  folder
+- [ ] 1.12 Pocket Shell and OkaPi open at the same time: one Gemma only, with a clear message
 
 **Acceptance criteria**
 
@@ -129,7 +130,8 @@ after phase 1: Files by keys (4.1 to 4.7) and the monitor without explanations (
    only.
 2. Every page works at 512x343 without cut texts, and the selected element is always visible.
 3. Under 150 MB when idle, under 2 s until the field takes text.
-4. All conversations of Pocket Shell are in the list and can be continued.
+4. The conversations of Pocket Shell are in the list and can be continued; Pocket Shell still
+   starts, and its files have the same checksums as before.
 5. A version is installed and changed back once, each with one command.
 6. The owner compares the pages with the pictures and accepts them, including the size of the
    text.

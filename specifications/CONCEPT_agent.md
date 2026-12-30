@@ -16,7 +16,8 @@ of the scope in [VISION_pocket_shell.md](VISION_pocket_shell.md).
 
 ## 1. What it is
 
-OkaPi is Pocket Shell extended into an agent. It is the first thing on the screen after
+OkaPi is an agent, built as a new application with parts of Pocket Shell's code. Pocket Shell
+stays on the device as it is. OkaPi is the first thing on the screen after
 power-on. The owner types or says what should be done; OkaPi answers, starts programs,
 works with files, installs software, changes the configuration of the system, uses git
 and the internet. Two models do the work: Gemma on the device for simple requests, and
@@ -27,8 +28,7 @@ the system and reports problems.
 
 **The name.** The okapi is an animal; the word is the same in English and Ukrainian
 ("окапі") and ends in Pi, like the computer the program runs on. The file manager is *OkaPi
-Commander*, named "Files" in the interface. From phase 1 the program and its folder are
-called `okapi`; until then they keep the name `pocket_shell`.
+Commander*, named "Files" in the interface. The program and its folder are called `okapi`.
 
 ## 2. What the owner asked for
 
@@ -55,6 +55,12 @@ Taken on 2026-12-29.
 | 4 | Root rights | sudo asks for the password in a dialog of OkaPi and remembers it for 15 minutes. Not taken: sudo without a password, because any program of this user could then become root without a question. The present exception for apt and dpkg is removed in phase 3 |
 | 5 | Approvals | the four classes Read, Change, System, Owner only |
 | 6 | Disk space | a larger SD card before phase 2, 64 GB or more, class A2. The present one has 16 GB with 1.8 GB free and reads about 24 MB/s |
+
+Taken on 2026-12-30.
+
+| # | Question | Decision |
+|---|---|---|
+| 14 | What becomes of Pocket Shell | It stays on the device with its interface, unchanged. OkaPi is a new application beside it: own package, folder, menu entry, settings and conversations |
 
 **Proposed on 2026-12-30, while the details were written.** They apply unless the owner
 decides otherwise.

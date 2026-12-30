@@ -34,7 +34,9 @@ first request that needs it. Both end with the window.
 
 ## 2. Modules
 
-From phase 1 the package is called `okapi`. GTK is used only in `app.py` and `ui/`, so that
+OkaPi is a new package, `okapi`, beside `pocket_shell`. It gets copies of the modules named
+under "Origin" and does not import anything from `pocket_shell`, so that work on OkaPi cannot
+change the prototype. GTK is used only in `app.py` and `ui/`, so that
 everything else can be tested without a display.
 
 | Module | Work | Origin |
@@ -294,7 +296,8 @@ cannot be watched**, because the hardware does not report its level
 | `$XDG_RUNTIME_DIR/okapi/` | socket for the password | window |
 
 The folders have rights 700. Copies are kept for 90 days or up to 200 MB, technical logs up
-to 5 MB. Existing conversations and settings move over from `pocket-shell` in phase 1.
+to 5 MB. In phase 1 the conversations of Pocket Shell are copied once; after that each program
+has its own. Nothing of OkaPi writes into the folders of Pocket Shell.
 
 ## 9. Place in Sway
 

@@ -9,7 +9,8 @@ stays installed and can be restored with one command.
 The repository also holds Pocket Shell, a native chat application for this device.
 Its prototype works with a language model that runs on the device itself: typed or
 dictated questions, formatted answers that can be read aloud, saved conversations.
-The next stage is OkaPi: an agent that also uses Claude and works on the whole device.
+The next stage is OkaPi, a new application beside it: an agent that also uses Claude and works
+on the whole device.
 
 ## Status
 
@@ -42,7 +43,7 @@ Plans are in [specifications/](specifications/), descriptions of what exists are
 | [G1_FINDINGS.md](docs/G1_FINDINGS.md) | hardware facts: display, input, battery, audio |
 | [CLAUDE_CODE_BRIEF_pocketterm35_sway.md](specifications/CLAUDE_CODE_BRIEF_pocketterm35_sway.md) | plan for the Sway setup, with checks for each step |
 | [VISION_pocket_shell.md](specifications/VISION_pocket_shell.md) | plan for Pocket Shell |
-| [CONCEPT_agent.md](specifications/CONCEPT_agent.md) | OkaPi, the next stage: Pocket Shell as an agent and the main shell of the device. Overview and decisions |
+| [CONCEPT_agent.md](specifications/CONCEPT_agent.md) | OkaPi, the next stage: an agent and the main shell of the device. Overview and decisions |
 | [UX.md](specifications/UX.md) | OkaPi: use cases and keys |
 | [Design.md](specifications/Design.md) | OkaPi: the interface, with a picture of every page |
 | [Architecture.md](specifications/Architecture.md) | OkaPi: processes, protocol, models, functions, approvals, monitor |

@@ -9,7 +9,8 @@ Progress table in [CHANGELOG.md](docs/CHANGELOG.md). Its configuration files are
 [device/](device/). The application is at the **prototype** stage: a chat window for
 the local Gemma model, without Claude. All prototype phases are written; the owner's
 check on the device is left. The next stage is **OkaPi**, an agent and the main shell of
-the device. The design documents:
+the device. It is a new application in a new package, `okapi/`. Pocket Shell stays on the
+device as it is: do not change, rename or remove `pocket_shell/` or `~/pocket-shell` for OkaPi. The design documents:
 
 - [CONCEPT_agent.md](specifications/CONCEPT_agent.md) — OkaPi: what it is, the owner's
   decisions, links to the details. Accepted on 2026-12-29. The details, each subject in one
